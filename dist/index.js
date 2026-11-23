@@ -8816,6 +8816,10 @@ var BobaUnanswered = class extends Error {
 };
 var NoAnswer = class extends Error {
 };
+var TooManyRequests = class extends Error {
+};
+var BobaCheckNotPosted = class extends Error {
+};
 var BobaApi = class {
   /** `token` is null off Boba's runners; Boba then refuses the step and says why. */
   constructor(baseUrl, token) {
@@ -8870,7 +8874,9 @@ var BobaApi = class {
         "POST",
         `/api/boba/jobs/${encodeURIComponent(jobId)}/github`,
         JSON.stringify(report)
-      )
+      ).catch((error) => {
+        throw error instanceof NoAnswer || error instanceof TooManyRequests ? new BobaCheckNotPosted(error.message) : error;
+      })
     );
     return {
       checkRunUrl: typeof body.checkRunUrl === "string" ? body.checkRunUrl : "",
@@ -8988,9 +8994,8 @@ var BobaApi = class {
           throw new NoAnswer(
             `Boba ${method} ${path} answered ${response.status}: ${(message ?? text ?? "").slice(0, 500)}`
           );
-        throw new Error(
-          message && (response.status === 401 || response.status === 403) ? `Boba refused this step: ${message}` : `Boba ${method} ${path} answered ${response.status}: ${(message ?? text ?? "").slice(0, 500)}`
-        );
+        const said = message && (response.status === 401 || response.status === 403) ? `Boba refused this step: ${message}` : `Boba ${method} ${path} answered ${response.status}: ${(message ?? text ?? "").slice(0, 500)}`;
+        throw response.status === 429 ? new TooManyRequests(said) : new Error(said);
       }
       if (parsed === void 0)
         throw new Error(
@@ -9373,7 +9378,7 @@ async function main() {
       )
     );
   } else if (step) {
-    const posted = await api.reportToGitHub(jobId, {
+    await postThroughBoba(api, github, jobId, {
       checkRun: requests,
       pullRequest,
       comment: pullRequest === null ? null : built.comment,
@@ -9382,16 +9387,30 @@ async function main() {
       // A run on another commit's build says nothing about this commit.
       history: ran && !job.generationMismatch ? historyRecord(outcomes) : null
     });
-    console.log(`Check run: ${posted.checkRunUrl}`);
-    if (posted.commentUrl) console.log(`Comment: ${posted.commentUrl}`);
-    if (posted.commentSkipped)
-      console.log(`::warning::${posted.commentSkipped}`);
   } else {
     console.log(`Check run: ${await postCheckRun(github, requests)}`);
     if (pullRequest !== null)
       await upsertComment(github, pullRequest, built.comment);
   }
   if (built.check.conclusion === "failure") process.exitCode = 1;
+}
+async function postThroughBoba(api, github, jobId, report) {
+  let posted;
+  try {
+    posted = await api.reportToGitHub(jobId, report);
+  } catch (error) {
+    if (!(error instanceof BobaCheckNotPosted)) throw error;
+    console.log(
+      `::warning title=Boba could not post its check::${error.message.replace(/\s+/g, " ")}. This step passes or fails on its tests.`
+    );
+    console.log(
+      `Checks: ${process.env.GITHUB_SERVER_URL || "https://github.com"}/${github.repository}/commit/${github.sha}/checks`
+    );
+    return;
+  }
+  console.log(`Check run: ${posted.checkRunUrl}`);
+  if (posted.commentUrl) console.log(`Comment: ${posted.commentUrl}`);
+  if (posted.commentSkipped) console.log(`::warning::${posted.commentSkipped}`);
 }
 async function resultOf(input2) {
   const { job, timedOut, github } = input2;
@@ -9578,7 +9597,7 @@ async function runSuites(run) {
         )
       );
     } else {
-      const posted = await api.reportToGitHub(first.entry.jobId, {
+      await postThroughBoba(api, github, first.entry.jobId, {
         checkRun: requests,
         pullRequest,
         comment: pullRequest === null ? null : combined.comment,
@@ -9592,10 +9611,6 @@ async function runSuites(run) {
           bobaErrors: result.built.bobaErrors
         }))
       });
-      console.log(`Check run: ${posted.checkRunUrl}`);
-      if (posted.commentUrl) console.log(`Comment: ${posted.commentUrl}`);
-      if (posted.commentSkipped)
-        console.log(`::warning::${posted.commentSkipped}`);
     }
     if (combined.check.conclusion === "failure") process.exitCode = 1;
   }
