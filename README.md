@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.coldtea.ai/boba"><img src=".github/assets/hero.png" alt="Boba, the fastest CI for end-to-end tests. Boba Turbo ran Documenso's 737 Playwright tests in 3:18. A 16 vCPU Blacksmith runner took 12:19." width="100%"></a>
+  <a href="https://www.coldtea.ai/boba"><img src=".github/assets/hero.png" alt="Boba, the fastest CI for end-to-end tests. Boba Turbo ran react-router's 1,250 Playwright tests in 3:08. A 16 vCPU Blacksmith runner took 6:42." width="100%"></a>
 </p>
 
 <p align="center">
@@ -29,21 +29,20 @@ Then point `runs-on` at Boba and swap your test command for the Boba action. You
 
 Boba sets up your app on your first push. That's the only time you wait for setup. From your second push on, Boba starts your tests the moment you push.
 
-## 4x faster
+## 2x faster than Blacksmith, 3x faster than GitHub Actions
 
-<p align="center">
-  <img src=".github/assets/benchmark.png" alt="Documenso's suite: Boba Turbo took 3:18, Boba Standard 8:35, and Blacksmith on a 16 vCPU runner 12:19." width="100%">
-</p>
-
-We ran [Documenso](https://github.com/documenso/documenso)'s 737 end-to-end tests on each runner, with the same commit and the same Playwright flags:
+We ran [react-router](https://github.com/remix-run/react-router)'s 1,250 end-to-end tests on each runner, with the same commit, tests and steps:
 
 | Runner | Full suite | Cost per run |
 | --- | --- | --- |
-| **Boba Turbo** | **3:18** | $0.41 |
-| **Boba Standard** | **8:35** | $0.14 |
-| Blacksmith, 16 vCPU | 12:19 | $0.39 |
+| Boba Turbo | 3:08 | $0.142 |
+| Boba Standard | 4:56 | $0.083 |
+| Blacksmith, 16 vCPU | 6:42 | $0.224 |
+| GitHub Actions, 16 vCPU | 9:05 | $0.42 |
 
-Turbo is 4x faster than Blacksmith. Standard ran the suite for about a third of Blacksmith's price. You pay $0.001 per vCPU-minute on both tiers, for the whole job.
+Standard costs $0.001 per vCPU-minute and Turbo costs $0.0015. A react-router run on Turbo costs $0.142, 1.7x Standard, and less than the $0.224 Blacksmith charges for a run that finishes 4 minutes later. We measured these from 17 to 21 Nov 2026.
+
+Boba Standard is also 2x faster than GitHub Actions and Blacksmith on 7 open-source Playwright suites. The [benchmark](https://www.coldtea.ai/boba#benchmark) has every suite, with links to the runs.
 
 ## Boba shows you what broke
 
@@ -53,9 +52,10 @@ Turbo is 4x faster than Blacksmith. Standard ran the suite for about a third of 
 
 You don't dig through CI logs. Boba leaves one check and one comment on the pull request, and your agent reads them as easily as you do.
 
-- **One check on the commit**, named `Boba` unless you set `check-name`. Boba annotates each failing test on the line that failed and groups failures by cause. On a pull request, Boba marks any test that already fails on your default branch, so you don't blame your change for it.
-- **A test report with traces.** Anyone with the link can open a public repository's report. For a private repository, you sign in with GitHub, and Boba opens the report if you can read the repository.
-- **A "Boba setup" check when your job needs a fix.** If your job left something behind, such as a secret, this check tells you where it is and how to fix it. When it's a secret, Boba treats your next push like a first run.
+- Boba puts one check on the commit, named `Boba` unless you set `check-name`. It annotates each failing test on the line that failed and groups failures by cause. On a pull request, it marks any test that already fails on your default branch, so you don't blame your change for it.
+- If a test only passes on the second try, Boba says so.
+- The test report has traces. Anyone with the link can open a public repository's report. For a private repository, you sign in with GitHub, and Boba opens the report if you can read the repository.
+- When your job needs a fix, you get a "Boba setup" check. If your job left something behind, such as a secret, this check tells you where it is and how to fix it. When it's a secret, Boba treats your next push like a first run.
 
 Look up any check message in [Troubleshooting](https://www.coldtea.ai/boba/docs/troubleshooting) to see what to do.
 
@@ -109,7 +109,7 @@ If your job builds a Next.js app, add this step just before the build. Each push
           turbo: true
 ```
 
-Turbo gives you the fastest result. A Turbo run costs about 3x a Standard run. See [Billing](https://www.coldtea.ai/boba/docs/billing).
+Turbo is the fastest tier, and you don't have to touch your tests or your Playwright config to use it. It costs $0.0015 per vCPU-minute against $0.001 on Standard. On react-router, a Turbo run costs 1.7x a Standard run. See [Billing](https://www.coldtea.ai/boba/docs/billing).
 
 ### Run several Playwright steps in one job
 
@@ -132,7 +132,7 @@ On `runs-on: coldtea-boba` you can leave out every input.
 
 | Input | Default | What it does |
 | --- | --- | --- |
-| `working-directory` | | Tells Boba which folder holds the suite's `playwright.config`, relative to the checkout. Set it only when your repository has several configs. |
+| `working-directory` | | Tells Boba which folder holds the suite's `playwright.config`, relative to the checkout. If your repository has several configs and you leave this empty, Boba runs the shallowest one and tells you which it picked. |
 | `config` | | Names your Playwright config file, when you called it something other than `playwright.config`. Pass the same file you pass to `playwright test -c`. |
 | `project` | | Picks the Playwright project to run. Leave it empty and Boba runs every project. |
 | `playwright-args` | | Adds arguments that Boba passes to `playwright test`. Separate them with spaces. |
