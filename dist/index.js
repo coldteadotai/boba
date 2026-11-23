@@ -7753,6 +7753,12 @@ function buildReport(input2) {
   if (input2.firstRun) body.markdown += `
 
 ${FIRST_RUN}`;
+  const picked = input2.stopped === null && input2.configPick ? configPickedLine(input2.configPick) : null;
+  if (picked) body.markdown += `
+
+> [!NOTE]
+> ${picked.markdown}`;
+  const named = (title2) => input2.suite ? `${input2.suite}: ${title2}` : title2;
   return {
     comment: truncate(`${COMMENT_MARKER}
 ${body.markdown}`, COMMENT_LIMIT),
@@ -7764,8 +7770,32 @@ ${body.markdown}`, COMMENT_LIMIT),
     cause,
     bobaErrors: input2.outcomes.filter(
       (outcome) => outcome.status === "unexpected" && bobaOnly(outcome)
-    ).length
+    ).length,
+    logLines: [
+      ...input2.stopped === null ? [] : [
+        workflowCommand(
+          "error",
+          named(body.title),
+          `${input2.stopped}${input2.code !== null && STEP_SETTINGS_CODES.has(input2.code) ? `
+${STEP_SETTINGS_FIX}` : ""}`
+        )
+      ],
+      ...picked ? [workflowCommand("warning", named(CONFIG_PICKED_TITLE), picked.text)] : []
+    ]
   };
+}
+var STEP_SETTINGS_FIX = "Fix the working-directory, config or project input of the coldteadotai/boba step in .github/workflows/";
+var CONFIG_PICKED_TITLE = "Boba picked a Playwright config";
+function configPickedLine(pick) {
+  const rest = `, the shallowest of the ${pick.seen} Playwright configs in the repository. Set working-directory or config on the Boba step to run another`;
+  return {
+    text: `Ran ./${pick.config}${rest}`,
+    markdown: `Ran ${code(`./${pick.config}`)}${rest}`
+  };
+}
+function workflowCommand(kind, title2, message) {
+  const escape = (text) => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+  return `::${kind} title=${escape(title2).replace(/:/g, "%3A").replace(/,/g, "%2C")}::${escape(message)}`;
 }
 function browsersReport(input2) {
   const failed = input2.outcomes.filter(
@@ -7847,7 +7877,8 @@ function reportBody(input2) {
       "",
       `\u2705 Fixed since your last push: ${v.fixed.map((outcome) => code(title(outcome))).join(", ")}`
     ] : [];
-    const flaky = v.flaky.length ? ["", flakyFold(v, input2, null)] : [];
+    const flakyFailed = !input2.suitePassed && v.flaky.length > 0 && !input2.globalErrors.length;
+    const flaky = v.flaky.length ? ["", flakyFold(v, input2, null, flakyFailed)] : [];
     return {
       title: [
         `${passedTotal} passed`,
@@ -7867,7 +7898,7 @@ function reportBody(input2) {
         ...outsideTests,
         ...input2.suitePassed ? [] : [
           "",
-          "\u26A0\uFE0F Playwright exited with an error after the tests, so the check fails"
+          flakyFailed ? "\u26A0\uFE0F Playwright failed the run although every test passed on retry; a config with `failOnFlakyTests` does this, so the check fails" : "\u26A0\uFE0F Playwright exited with an error after the tests, so the check fails"
         ],
         ...notes
       ].join("\n"),
@@ -8219,9 +8250,9 @@ function promptFold(v, input2) {
   ];
   return fold("\u{1F916} Prompt for AI agents", fence(lines.join("\n"), "text"));
 }
-function flakyFold(v, input2, extra) {
+function flakyFold(v, input2, extra, failedRun = false) {
   const summary = [
-    `${v.flaky.length === 1 ? "1 flaky test" : `${v.flaky.length} flaky tests`}, not blocking`,
+    `${v.flaky.length === 1 ? "1 flaky test" : `${v.flaky.length} flaky tests`}${failedRun ? ", and Playwright failed the run" : ", not blocking"}`,
     ...extra ?? []
   ].filter(Boolean).join(" \xB7 ");
   return [
@@ -8824,6 +8855,7 @@ var BobaApi = class {
       generationMismatch: body.generationMismatch === true,
       code: typeof body.code === "string" ? body.code : null,
       firstRun: body.firstRun === true,
+      configPick: configPickOf(body.build),
       suitePassed: body.suitePassed === true,
       stoppedEarly: body.stoppedEarly === true && typeof body.testsNotRun === "number" && typeof body.testCount === "number" ? { notRun: body.testsNotRun, total: body.testCount } : null,
       maskedValues: typeof body.maskedValues === "number" ? body.maskedValues : 0,
@@ -9034,6 +9066,10 @@ function readMessage(body) {
 }
 function isStatus(value) {
   return value === "queued" || value === "running" || value === "done" || value === "failed";
+}
+function configPickOf(build) {
+  const pick = isRecord(build) ? build.configPick : null;
+  return isRecord(pick) && typeof pick.config === "string" && typeof pick.seen === "number" ? { config: pick.config, seen: pick.seen } : null;
 }
 
 // src/main.ts
@@ -9394,8 +9430,11 @@ async function resultOf(input2) {
     maskedValues: ran ? job.maskedValues : 0,
     namesWithheld: ran && job.namesWithheld,
     bobaFault: brokeByBoba(job),
-    code: job.code
+    code: job.code,
+    configPick: ran ? job.configPick : null,
+    suite: input2.suite
   });
+  for (const line of built.logLines) console.log(line);
   return { built, outcomes, ran };
 }
 var PLANNED_PHASES = /* @__PURE__ */ new Set(["running", "merging", "storing"]);
@@ -9490,7 +9529,8 @@ async function runSuites(run) {
         waitMinutes: run.waitMinutes,
         tier: run.tier,
         history: () => entry.history,
-        reportName: `boba-report-${index}`
+        reportName: `boba-report-${index}`,
+        suite: suites[index].name
       });
       results.push({ ...result, job, entry, suite: suites[index] });
     }
