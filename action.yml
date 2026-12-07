@@ -17,6 +17,15 @@ inputs:
   github-token:
     description: Boba uses it only with api-token, to post the check run and the pull request comment. On runs-on coldtea-boba, Boba posts both with its GitHub App.
     default: ${{ github.token }}
+  framework:
+    description: "The test framework: auto, playwright, vitest or pytest. auto runs Playwright when the repository has a playwright.config, and otherwise looks for a Vitest config, then a pytest one. Set it when the repository has a Playwright config but this step runs Vitest or pytest."
+    default: "auto"
+  args:
+    description: Extra arguments for the framework, separated by spaces, as you pass them to vitest run or pytest. Quote an argument that holds spaces, as in a shell (-m "not performance"); nothing is expanded. For Playwright they come after playwright-args. Leave out the flags Boba sets itself (a shard, a reporter).
+    default: ""
+  outputs:
+    description: "Paths in the checkout, one per line, whose files Boba puts back into the checkout after the suite, as a plain run leaves them, so later upload steps find them. Boba already brings back Playwright's test-results folder and pytest's --output folder and --junitxml file."
+    default: ""
   project:
     description: The Playwright project to run. Leave it empty and Boba runs every project.
     default: ""
@@ -39,6 +48,12 @@ inputs:
   fail-fast:
     description: On a pull request, true stops at the first test that still fails after its retries, and the check says how many tests didn't run. false runs the whole suite. On pushes and merge queues Boba always runs the whole suite.
     default: "true"
+  config-reporters:
+    description: true runs the reporters your Playwright config lists, such as Currents, beside Boba's own. Playwright's built-in reporters are left out, since Boba's report stands in for them. false runs Boba's reporters alone.
+    default: "true"
+  reporter-oidc:
+    description: true passes GitHub's OIDC token request to the reporters your config lists, for a reporter that fetches its key with OIDC. The workflow must grant id-token write. The token is the job's own access token, valid only while the job runs.
+    default: "false"
   timeout-minutes:
     description: How many minutes the step waits for results.
     default: "60"
