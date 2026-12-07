@@ -43,7 +43,7 @@ inputs:
     default: ""
   suites:
     description: |
-      Only for a job with more than one Playwright test step: list those steps' runs here, as a YAML list, and one Boba step runs them all and posts one check with a section for each. Each item takes config, args, env (Boba adds it to the step's environment) and an optional name. Boba runs the step's own config and playwright-args as one more suite. Leave it out for a job with one Playwright step.
+      Use this YAML list to run additional Playwright suites in the same Boba step. There is no suite-count limit. Each item takes config, args, env (added to the step's environment), and an optional name. Boba also runs the step's own config and playwright-args. One check reports failures first, lists passing suites on one line each, and links to the run for anything that doesn't fit. Leave this out for a job with one Playwright suite.
     default: ""
   fail-fast:
     description: On a pull request, true stops at the first test that still fails after its retries, and the check says how many tests didn't run. false runs the whole suite. On pushes and merge queues Boba always runs the whole suite.
