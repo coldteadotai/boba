@@ -7508,7 +7508,7 @@ function handedOf(header) {
     return null;
   }
 }
-var megabytes = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+var megabytes = (bytes2) => `${(bytes2 / 1048576).toFixed(1)} MB`;
 var listed = (few, all) => few.join(", ") + (all > few.length ? ` and ${all - few.length} more` : "");
 function withheldLine(reason) {
   switch (reason) {
@@ -7757,6 +7757,88 @@ async function receiveOutputs(url, workspace, archive, since2) {
 
 // src/suites.ts
 var import_yaml = __toESM(require_dist(), 1);
+var NAME_LIMIT = 100;
+var KEYS = /* @__PURE__ */ new Set(["name", "config", "args", "env"]);
+var ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+function parseSuites(text) {
+  if (!text.trim()) return null;
+  let parsed;
+  try {
+    parsed = (0, import_yaml.parse)(text);
+  } catch (error) {
+    throw new Error(
+      `suites is not YAML: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0)
+    throw new Error("suites is a YAML list with at least one suite");
+  return parsed.map((item, index) => {
+    const at = `suites[${index}]`;
+    if (typeof item !== "object" || item === null || Array.isArray(item))
+      throw new Error(`${at} is a map of name, config, args and env`);
+    const entry = item;
+    const unknownKey = Object.keys(entry).find((key) => !KEYS.has(key));
+    if (unknownKey)
+      throw new Error(
+        `${at} has ${unknownKey}; a suite takes name, config, args and env`
+      );
+    return {
+      name: optionalString(entry.name, `${at}.name`),
+      config: optionalString(entry.config, `${at}.config`) ?? "",
+      args: argsOf(entry.args, `${at}.args`),
+      env: envOf(entry.env, `${at}.env`)
+    };
+  });
+}
+function nameSuites(suites) {
+  const taken = /* @__PURE__ */ new Set();
+  const configOf2 = (suite) => suite.config || "playwright test";
+  const counts = /* @__PURE__ */ new Map();
+  const next = /* @__PURE__ */ new Map();
+  for (const suite of suites) {
+    if (suite.name !== null) continue;
+    const config = configOf2(suite);
+    counts.set(config, (counts.get(config) ?? 0) + 1);
+  }
+  return suites.map((suite) => {
+    const config = configOf2(suite);
+    const base = (suite.name ?? ((counts.get(config) ?? 0) > 1 ? [config, ...suite.args].join(" ") : config)).slice(0, NAME_LIMIT - 4);
+    let name2 = base;
+    let n = next.get(base) ?? 2;
+    while (taken.has(name2)) {
+      const suffix = ` (${n++})`;
+      name2 = `${base.slice(0, NAME_LIMIT - suffix.length)}${suffix}`;
+    }
+    next.set(base, n);
+    taken.add(name2);
+    return { ...suite, name: name2 };
+  });
+}
+function optionalString(value, at) {
+  if (value === void 0 || value === null) return null;
+  if (typeof value !== "string") throw new Error(`${at} is a string`);
+  return value.trim() || null;
+}
+function argsOf(value, at) {
+  if (value === void 0 || value === null) return [];
+  if (typeof value === "string") return value.split(/\s+/).filter(Boolean);
+  if (Array.isArray(value) && value.every((arg) => typeof arg === "string"))
+    return value.filter(Boolean);
+  throw new Error(`${at} is a string, or a list of strings`);
+}
+function envOf(value, at) {
+  if (value === void 0 || value === null) return {};
+  if (typeof value !== "object" || Array.isArray(value))
+    throw new Error(`${at} maps names to values`);
+  return Object.fromEntries(
+    Object.entries(value).map(([name2, entry]) => {
+      if (!ENV_NAME.test(name2)) throw new Error(`${at}.${name2} is not a name`);
+      if (typeof entry !== "string" && typeof entry !== "number" && typeof entry !== "boolean")
+        throw new Error(`${at}.${name2} is a string, number or boolean`);
+      return [name2, String(entry)];
+    })
+  );
+}
 
 // src/report.ts
 import { createHash } from "node:crypto";
@@ -9003,115 +9085,166 @@ function assertNever(value) {
   throw new Error(`Unhandled value: ${String(value)}`);
 }
 
-// src/suites.ts
-var MAX_SUITES = 10;
-var COMMENT_LIMIT2 = 65e3;
-var NAME_LIMIT = 100;
+// src/suiteReport.ts
 var TITLE_LIMIT = 1e3;
-var KEYS = /* @__PURE__ */ new Set(["name", "config", "args", "env"]);
-var ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
-function parseSuites(text) {
-  if (!text.trim()) return null;
-  let parsed;
-  try {
-    parsed = (0, import_yaml.parse)(text);
-  } catch (error) {
-    throw new Error(
-      `suites is not YAML: ${error instanceof Error ? error.message : String(error)}`
-    );
-  }
-  if (!Array.isArray(parsed) || parsed.length === 0)
-    throw new Error("suites is a YAML list with at least one suite");
-  if (parsed.length >= MAX_SUITES)
-    throw new Error(
-      `suites lists at most ${MAX_SUITES - 1}, beside the step's own command`
-    );
-  return parsed.map((item, index) => {
-    const at = `suites[${index}]`;
-    if (typeof item !== "object" || item === null || Array.isArray(item))
-      throw new Error(`${at} is a map of name, config, args and env`);
-    const entry = item;
-    const unknownKey = Object.keys(entry).find((key) => !KEYS.has(key));
-    if (unknownKey)
-      throw new Error(
-        `${at} has ${unknownKey}; a suite takes name, config, args and env`
-      );
-    return {
-      name: optionalString(entry.name, `${at}.name`),
-      config: optionalString(entry.config, `${at}.config`) ?? "",
-      args: argsOf(entry.args, `${at}.args`),
-      env: envOf(entry.env, `${at}.env`)
-    };
-  });
-}
-function nameSuites(suites) {
-  const taken = /* @__PURE__ */ new Set();
-  const configOf2 = (suite) => suite.config || "playwright test";
-  const unnamedConfigs = suites.filter((suite) => suite.name === null).map(configOf2);
-  return suites.map((suite) => {
-    const config = configOf2(suite);
-    const base = (suite.name ?? (unnamedConfigs.filter((other) => other === config).length > 1 ? [config, ...suite.args].join(" ") : config)).slice(0, NAME_LIMIT - 4);
-    let name2 = base;
-    for (let n = 2; taken.has(name2); n++) name2 = `${base} (${n})`;
-    taken.add(name2);
-    return { ...suite, name: name2 };
-  });
-}
-function combineSuites(results) {
-  const failed = results.filter(
-    (result) => result.check.conclusion === "failure"
+var FAILURE_PREVIEW_LIMIT = 1e3;
+var GAP = "\n\n";
+function combineSuites(results, runUrl, notStarted = 0) {
+  const failed = results.filter(({ check }) => check.conclusion === "failure");
+  const neutral = results.filter(({ check }) => check.conclusion === "neutral");
+  const passed = results.filter(({ check }) => check.conclusion === "success");
+  const first = failed[0] ?? neutral[0];
+  const failedCount = failed.length + notStarted;
+  const total = results.length + notStarted;
+  const title2 = notStarted ? `${failedCount} of ${total} suites failed or did not start` : first ? `${failed.length ? `${failed.length} of ${total} suites failed` : `${passed.length} of ${total} suites passed`} \xB7 ${first.name}: ${first.check.title}` : `${total} ${total === 1 ? "suite" : "suites"} passed`;
+  const conclusion = failedCount ? "failure" : neutral.length ? "neutral" : "success";
+  const timeout = notStarted ? `**${notStarted} ${notStarted === 1 ? "suite" : "suites"} did not start before the step timed out.**${GAP}` : "";
+  const render = (limit, body) => timeout + renderSections(
+    [failed, neutral].map(
+      (group) => group.map((suite) => section(suite, body(suite)))
+    ),
+    passed.map(compactLine),
+    limit - timeout.length,
+    runUrl
   );
-  const conclusion = failed.length ? "failure" : results.every((result) => result.check.conclusion === "success") ? "success" : "neutral";
-  const lead = failed[0] ?? results[0];
-  const title2 = (failed.length ? `${failed.length} of ${results.length} suites failed \xB7 ${lead.name}: ${lead.check.title}` : `${results.length} suites passed \xB7 ${results.map((result) => `${result.name}: ${result.check.title}`).join(" \xB7 ")}`).slice(0, TITLE_LIMIT);
-  const sections = (limit, body) => {
-    const each = Math.floor(limit / results.length) - NAME_LIMIT - 8;
-    return results.map((result) => `## ${result.name}
-
-${cut(body(result), each)}`).join("\n\n");
-  };
+  const prefix = `${COMMENT_MARKER}
+`;
   return {
     check: {
-      title: title2,
-      summary: sections(SUMMARY_LIMIT, (result) => result.check.summary),
+      title: title2.replace(/\s+/g, " ").slice(0, TITLE_LIMIT),
+      summary: render(SUMMARY_LIMIT, (suite) => suite.check.summary),
       conclusion
     },
-    comment: `${COMMENT_MARKER}
-${sections(
-      COMMENT_LIMIT2 - COMMENT_MARKER.length - 1,
-      (result) => result.comment.replace(`${COMMENT_MARKER}
-`, "")
-    )}`,
-    reportUrl: lead.reportUrl
+    comment: prefix + render(
+      COMMENT_LIMIT - prefix.length,
+      (suite) => suite.comment.replace(prefix, "")
+    )
   };
 }
-function optionalString(value, at) {
-  if (value === void 0 || value === null) return null;
-  if (typeof value !== "string") throw new Error(`${at} is a string`);
-  return value.trim() || null;
+var suiteName = (suite) => escapeMarkdown(suite.name.replace(/\s+/g, " "));
+function compactLine(suite) {
+  const status = suite.check.conclusion === "failure" ? "Suite failed" : suite.check.conclusion === "neutral" ? "Neutral" : "";
+  const time = formatDuration(suite.wallMs);
+  const counts = Object.entries(suite.counts).filter(([status2, count2]) => status2 === "passed" || count2 > 0).map(([status2, count2]) => `${count2} ${status2}`);
+  return `- **${suiteName(suite)}** \u2014 ${[status, ...counts, time].filter(Boolean).join(" \xB7 ")}`;
 }
-function argsOf(value, at) {
-  if (value === void 0 || value === null) return [];
-  if (typeof value === "string") return value.split(/\s+/).filter(Boolean);
-  if (Array.isArray(value) && value.every((arg) => typeof arg === "string"))
-    return value.filter(Boolean);
-  throw new Error(`${at} is a string, or a list of strings`);
+function section(suite, body) {
+  const compact = compactLine(suite);
+  const header = `## ${suiteName(suite)}${GAP}`;
+  const full = header + body;
+  const excerpt = (limit) => {
+    const plain = body.split(/(?:^|\n)(?:\s*<details\b|\s*```|\s*~~~)/i, 1)[0];
+    const budget = limit - header.length;
+    const end = plain.length <= budget ? plain.length : plain.lastIndexOf("\n", budget);
+    return end > 0 && budget > 0 ? header + plain.slice(0, end).trimEnd() : compact;
+  };
+  return {
+    minimum: full.length <= FAILURE_PREVIEW_LIMIT ? full : excerpt(FAILURE_PREVIEW_LIMIT),
+    full,
+    excerpt
+  };
 }
-function envOf(value, at) {
-  if (value === void 0 || value === null) return {};
-  if (typeof value !== "object" || Array.isArray(value))
-    throw new Error(`${at} maps names to values`);
-  return Object.fromEntries(
-    Object.entries(value).map(([name2, entry]) => {
-      if (!ENV_NAME.test(name2)) throw new Error(`${at}.${name2} is not a name`);
-      if (typeof entry !== "string" && typeof entry !== "number" && typeof entry !== "boolean")
-        throw new Error(`${at}.${name2} is a string, number or boolean`);
-      return [name2, String(entry)];
+function renderSections(detailed, passing, limit, runUrl) {
+  const footer = (omitted) => omitted ? `${omitted} ${omitted === 1 ? "suite was" : "suites were"} left out. [View the full run](${runUrl}).` : `Some details were shortened. [View the full run](${runUrl}).`;
+  const full = [...detailed.flat().map(({ full: full2 }) => full2), ...passing];
+  const rendered = full.join(GAP);
+  if (rendered.length <= limit) return rendered;
+  let room = limit - Math.max(footer(0).length, footer(full.length).length);
+  const keptGroups = [];
+  for (const group of detailed) {
+    const kept = [];
+    keptGroups.push(kept);
+    for (const section2 of group) {
+      const size = section2.minimum.length + GAP.length;
+      if (size > room) break;
+      room -= size;
+      kept.push(section2);
+    }
+    if (kept.length < group.length) break;
+  }
+  const keptCount = keptGroups.reduce(
+    (total, group) => total + group.length,
+    0
+  );
+  const keptPassing = [];
+  if (keptCount === detailed.reduce((total, group) => total + group.length, 0)) {
+    for (const line of passing) {
+      if (line.length + GAP.length > room) break;
+      room -= line.length + GAP.length;
+      keptPassing.push(line);
+    }
+  }
+  const shown = keptGroups.flatMap(
+    (group) => group.map((section2, index) => {
+      const budget = section2.minimum.length + Math.floor(room / (group.length - index));
+      const text = section2.full.length <= budget ? section2.full : section2.excerpt(budget);
+      room -= text.length - section2.minimum.length;
+      return text;
     })
   );
+  return [
+    ...shown,
+    ...keptPassing,
+    footer(full.length - shown.length - keptPassing.length)
+  ].join(GAP);
 }
-function cut(text, limit) {
-  return text.length <= limit ? text : `${text.slice(0, limit - 1)}\u2026`;
+
+// src/reportPayload.ts
+var POST_BYTES = 1e6;
+var CHECK_REQUESTS = 200;
+var bytes = (value) => Buffer.byteLength(JSON.stringify(value));
+function fitBobaReport(report) {
+  const [create, ...patches] = report.checkRun;
+  const compact = {
+    ...report,
+    checkRun: [
+      create,
+      ...patches.map(({ body }) => ({
+        method: "PATCH",
+        body: { output: { annotations: body.output.annotations } }
+      }))
+    ]
+  };
+  if (compact.checkRun.length <= CHECK_REQUESTS && bytes(compact) <= POST_BYTES)
+    return { payload: compact, limited: false };
+  const checkRun = [];
+  let payload = { ...compact, checkRun };
+  const withoutAnnotations = (request) => ({
+    ...request,
+    body: {
+      ...request.body,
+      output: { ...request.body.output, annotations: [] }
+    }
+  });
+  const createBase = withoutAnnotations(create);
+  if (bytes({ ...payload, checkRun: [createBase] }) > POST_BYTES) {
+    const overflow = { failed: [], flaky: [], overflow: true };
+    payload = {
+      ...payload,
+      history: payload.history ? overflow : null,
+      verdicts: null,
+      suites: report.suites?.map((suite) => ({
+        ...suite,
+        history: suite.history ? overflow : null,
+        verdicts: null
+      }))
+    };
+  }
+  let remaining = POST_BYTES - bytes(payload);
+  for (const request of compact.checkRun.slice(0, CHECK_REQUESTS)) {
+    const next = withoutAnnotations(request);
+    remaining -= bytes(next) + (checkRun.length ? 1 : 0);
+    if (remaining < 0 && checkRun.length) break;
+    checkRun.push(next);
+    for (const annotation of request.body.output.annotations) {
+      const kept = next.body.output.annotations;
+      remaining -= bytes(annotation) + (kept.length ? 1 : 0);
+      if (remaining < 0) break;
+      kept.push(annotation);
+    }
+    if (remaining < 0) break;
+  }
+  return { payload, limited: true };
 }
 
 // src/inventory.ts
@@ -9433,6 +9566,7 @@ var BobaApi = class {
       wallMs: typeof body.wallMs === "number" ? body.wallMs : null,
       githubJobStartedAt: typeof body.githubJobStartedAt === "number" ? body.githubJobStartedAt : null,
       reportUrl: typeof body.reportUrl === "string" ? body.reportUrl : null,
+      runUrl: typeof body.runUrl === "string" ? body.runUrl : null,
       reportArchiveUrl: typeof body.reportArchiveUrl === "string" ? body.reportArchiveUrl : null,
       generation: typeof body.generation === "string" ? body.generation : null,
       generationMismatch: body.generationMismatch === true,
@@ -9491,7 +9625,8 @@ var BobaApi = class {
         );
         return { job, timedOut: true };
       }
-      await new Promise((resolve) => setTimeout(resolve, pollMs));
+      const delay = Math.min(pollMs, Math.max(1, deadline - Date.now()));
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
   /** `deadline`: the step's own time ran out, the customer's timeout; `error`: the step itself failed. */
@@ -10057,9 +10192,14 @@ async function main() {
   if (built.check.conclusion === "failure") process.exitCode = 1;
 }
 async function postThroughBoba(api, github, jobId, report) {
+  const { limited, payload } = fitBobaReport(report);
+  if (limited)
+    console.log(
+      "::notice::Some test annotations or history did not fit. See the run's full report."
+    );
   let posted;
   try {
-    posted = await api.reportToGitHub(jobId, report);
+    posted = await api.reportToGitHub(jobId, payload);
   } catch (error) {
     if (!(error instanceof BobaCheckNotPosted)) throw error;
     console.log(
@@ -10148,12 +10288,15 @@ async function plannedPast(api, jobId, deadline) {
 async function runSuites(run) {
   const { api, github, suites } = run;
   const others = suites.slice(1);
+  const pollMs = Math.max(1e3, suites.length * 40);
   const pullRequest = pullRequestNumber(process.env.GITHUB_EVENT_PATH);
   const before = pullRequest === null ? pushBefore(process.env.GITHUB_EVENT_PATH) : null;
   const stopHistory = new AbortController();
   const jobs = [];
   try {
     await startSuites();
+    if (!jobs.length)
+      throw new Error("The Boba step timed out before it could start a suite");
     await finishSuites();
   } catch (error) {
     stopHistory.abort();
@@ -10168,6 +10311,7 @@ async function runSuites(run) {
       const leadJobId = jobs[0]?.jobId ?? null;
       if (leadJobId)
         await plannedPast(api, jobs[index - 1].jobId, run.deadline);
+      if (Date.now() > run.deadline) break;
       const environment = { ...run.environment, ...suite.env };
       const jobId = await api.createJob({
         repo: github.repository,
@@ -10200,7 +10344,7 @@ async function runSuites(run) {
       });
       console.log(`Boba job ${jobId} runs suite ${suite.name}`);
       const waited = api.waitForJob(jobId, run.deadline, () => {
-      });
+      }, pollMs);
       waited.catch(() => {
       });
       const entry = { jobId, history: null, waited };
@@ -10236,20 +10380,25 @@ async function runSuites(run) {
       results.push({ ...result, job, entry, suite: suites[index] });
     }
     stopHistory.abort();
+    const [first, ...rest] = results;
+    const runUrl = first.job.runUrl ?? `${process.env.GITHUB_SERVER_URL || "https://github.com"}/${github.repository}/actions/runs/${github.runId}`;
     const combined = combineSuites(
-      results.map(({ built, job, suite }) => ({
+      results.map(({ built, job, suite, outcomes }) => ({
         name: suite.name,
         check: built.check,
         comment: built.comment,
-        reportUrl: job.reportUrl
-      }))
+        counts: countOutcomes(outcomes),
+        wallMs: job.wallMs
+      })),
+      runUrl,
+      suites.length - results.length
     );
     const requests = buildCheckRunRequests(github.sha, {
       name: input("check-name") || "Boba",
       title: combined.check.title,
       summary: combined.check.summary,
       conclusion: combined.check.conclusion,
-      detailsUrl: combined.reportUrl,
+      detailsUrl: runUrl,
       annotations: toAnnotations(results.flatMap((result) => result.outcomes))
     });
     if (process.env.GITHUB_STEP_SUMMARY)
@@ -10259,7 +10408,6 @@ async function runSuites(run) {
 `
       );
     const historyOf = (result) => result.ran && !result.job.generationMismatch ? historyRecord(result.outcomes) : null;
-    const [first, ...rest] = results;
     if (!run.post) {
       console.log(
         JSON.stringify(
