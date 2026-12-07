@@ -7371,9 +7371,16 @@ import {
   rmSync as rmSync2
 } from "node:fs";
 
+// ../ui/src/bobaAdapters/BobaCommand.ts
+var BOBA_TEST_COMMAND = "BOBA_TEST_COMMAND";
+
 // src/environment.ts
 var DROPPED_PREFIXES = ["INPUT_", "ACTIONS_", "STATE_"];
-var DROPPED_NAMES = /* @__PURE__ */ new Set(["GITHUB_TOKEN", "RUNNER_TRACKING_ID"]);
+var DROPPED_NAMES = /* @__PURE__ */ new Set([
+  "GITHUB_TOKEN",
+  "RUNNER_TRACKING_ID",
+  BOBA_TEST_COMMAND
+]);
 var OIDC_REQUEST_NAMES = [
   "ACTIONS_ID_TOKEN_REQUEST_URL",
   "ACTIONS_ID_TOKEN_REQUEST_TOKEN"
@@ -7385,6 +7392,12 @@ function jobEnvironment(environment, secrets, oidc = false) {
       (entry) => typeof entry[1] === "string" && (oidc && OIDC_REQUEST_NAMES.includes(entry[0]) || !DROPPED_NAMES.has(entry[0]) && !DROPPED_PREFIXES.some((prefix) => entry[0].startsWith(prefix)) && !hidden.has(entry[1]))
     )
   );
+}
+function suiteEnvironment(environment, command) {
+  const clean2 = { ...environment };
+  delete clean2[BOBA_TEST_COMMAND];
+  if (command) clean2[BOBA_TEST_COMMAND] = command;
+  return clean2;
 }
 
 // src/reporters.ts
@@ -7758,7 +7771,7 @@ async function receiveOutputs(url, workspace, archive, since2) {
 // src/suites.ts
 var import_yaml = __toESM(require_dist(), 1);
 var NAME_LIMIT = 100;
-var KEYS = /* @__PURE__ */ new Set(["name", "config", "args", "env"]);
+var KEYS = /* @__PURE__ */ new Set(["name", "config", "command", "args", "env"]);
 var ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 function parseSuites(text) {
   if (!text.trim()) return null;
@@ -7775,14 +7788,16 @@ function parseSuites(text) {
   return parsed.map((item, index) => {
     const at = `suites[${index}]`;
     if (typeof item !== "object" || item === null || Array.isArray(item))
-      throw new Error(`${at} is a map of name, config, args and env`);
+      throw new Error(`${at} is a map of name, config, command, args and env`);
     const entry = item;
     const unknownKey = Object.keys(entry).find((key) => !KEYS.has(key));
     if (unknownKey)
       throw new Error(
-        `${at} has ${unknownKey}; a suite takes name, config, args and env`
+        `${at} has ${unknownKey}; a suite takes name, config, command, args and env`
       );
+    const command = optionalString(entry.command, `${at}.command`);
     return {
+      ...command ? { command } : {},
       name: optionalString(entry.name, `${at}.name`),
       config: optionalString(entry.config, `${at}.config`) ?? "",
       args: argsOf(entry.args, `${at}.args`),
@@ -8837,7 +8852,7 @@ function couldntRun(input2) {
     truncate(error, 3e3),
     ...fix ? ["", fix] : [],
     "",
-    "Find the cause and fix it, then check that `npx playwright test` starts"
+    input2.code === "COMMAND_LIST_FAILED" ? "Run the command from the Boba step with the same environment and working directory. Check that the wrapper passes extra arguments to the test runner." : input2.code === "COMMAND_UNSUPPORTED" ? "Remove command: from the Boba step and set config and args for Vitest." : "Find the cause and fix it, then check that `npx playwright test` starts"
   ].join("\n");
   return {
     title: appDidNotStart ? "The app didn't start" : "Couldn't run your tests",
@@ -9996,6 +10011,11 @@ async function main() {
   const suites = parseSuites(input("suites"));
   const framework = frameworkInput(suites !== null);
   const args = shellWords(input("args"));
+  const command = input("command");
+  if (command && (!step || input("job-id")))
+    throw new Error(
+      "command: requires a Boba runner and cannot be used with job-id"
+    );
   if (suites && args.length)
     throw new Error("args is for one suite: give each of suites its own args");
   const github = {
@@ -10055,6 +10075,7 @@ async function main() {
         {
           name: null,
           config: input("config"),
+          command,
           args: input("playwright-args").split(/\s+/).filter(Boolean),
           env: {}
         },
@@ -10063,6 +10084,7 @@ async function main() {
     });
     return;
   }
+  const testEnvironment = suiteEnvironment(environment, command);
   const jobId = input("job-id") || await api.createJob({
     repo: github.repository,
     sha: github.sha,
@@ -10082,8 +10104,8 @@ async function main() {
     timeoutMinutes: stepLimitMinutes(waitMinutes),
     workingDirectory: input("working-directory"),
     config: input("config"),
-    environment,
-    maskedParts: maskedPartsOf(environment, masked)
+    environment: testEnvironment,
+    maskedParts: maskedPartsOf(testEnvironment, masked)
   });
   console.log(`Waiting for Boba job ${jobId}`);
   const pullRequest = pullRequestNumber(process.env.GITHUB_EVENT_PATH);
@@ -10312,7 +10334,10 @@ async function runSuites(run) {
       if (leadJobId)
         await plannedPast(api, jobs[index - 1].jobId, run.deadline);
       if (Date.now() > run.deadline) break;
-      const environment = { ...run.environment, ...suite.env };
+      const environment = suiteEnvironment(
+        { ...run.environment, ...suite.env },
+        suite.command
+      );
       const jobId = await api.createJob({
         repo: github.repository,
         sha: github.sha,
