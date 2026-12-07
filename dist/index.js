@@ -31,9 +31,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/identity.js
+// ../../node_modules/yaml/dist/nodes/identity.js
 var require_identity = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/identity.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/identity.js"(exports) {
     "use strict";
     var ALIAS = Symbol.for("yaml.alias");
     var DOC = Symbol.for("yaml.document");
@@ -88,9 +88,9 @@ var require_identity = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/visit.js
+// ../../node_modules/yaml/dist/visit.js
 var require_visit = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/visit.js"(exports) {
+  "../../node_modules/yaml/dist/visit.js"(exports) {
     "use strict";
     var identity = require_identity();
     var BREAK = Symbol("break visit");
@@ -246,9 +246,9 @@ var require_visit = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/doc/directives.js
+// ../../node_modules/yaml/dist/doc/directives.js
 var require_directives = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/doc/directives.js"(exports) {
+  "../../node_modules/yaml/dist/doc/directives.js"(exports) {
     "use strict";
     var identity = require_identity();
     var visit = require_visit();
@@ -417,9 +417,9 @@ var require_directives = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/doc/anchors.js
+// ../../node_modules/yaml/dist/doc/anchors.js
 var require_anchors = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/doc/anchors.js"(exports) {
+  "../../node_modules/yaml/dist/doc/anchors.js"(exports) {
     "use strict";
     var identity = require_identity();
     var visit = require_visit();
@@ -487,9 +487,9 @@ var require_anchors = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/doc/applyReviver.js
+// ../../node_modules/yaml/dist/doc/applyReviver.js
 var require_applyReviver = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/doc/applyReviver.js"(exports) {
+  "../../node_modules/yaml/dist/doc/applyReviver.js"(exports) {
     "use strict";
     function applyReviver(reviver, obj, key, val) {
       if (val && typeof val === "object") {
@@ -537,9 +537,9 @@ var require_applyReviver = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/toJS.js
+// ../../node_modules/yaml/dist/nodes/toJS.js
 var require_toJS = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/toJS.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/toJS.js"(exports) {
     "use strict";
     var identity = require_identity();
     function toJS(value, arg, ctx) {
@@ -567,9 +567,9 @@ var require_toJS = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Node.js
+// ../../node_modules/yaml/dist/nodes/Node.js
 var require_Node = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Node.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/Node.js"(exports) {
     "use strict";
     var applyReviver = require_applyReviver();
     var identity = require_identity();
@@ -599,8 +599,8 @@ var require_Node = __commonJS({
         };
         const res = toJS.toJS(this, "", ctx);
         if (typeof onAnchor === "function")
-          for (const { count, res: res2 } of ctx.anchors.values())
-            onAnchor(res2, count);
+          for (const { count: count2, res: res2 } of ctx.anchors.values())
+            onAnchor(res2, count2);
         return typeof reviver === "function" ? applyReviver.applyReviver(reviver, { "": res }, "", res) : res;
       }
     };
@@ -608,9 +608,9 @@ var require_Node = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Alias.js
+// ../../node_modules/yaml/dist/nodes/Alias.js
 var require_Alias = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Alias.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/Alias.js"(exports) {
     "use strict";
     var anchors = require_anchors();
     var visit = require_visit();
@@ -706,13 +706,13 @@ var require_Alias = __commonJS({
         const anchor = anchors2 && source && anchors2.get(source);
         return anchor ? anchor.count * anchor.aliasCount : 0;
       } else if (identity.isCollection(node)) {
-        let count = 0;
+        let count2 = 0;
         for (const item of node.items) {
           const c = getAliasCount(doc, item, anchors2);
-          if (c > count)
-            count = c;
+          if (c > count2)
+            count2 = c;
         }
-        return count;
+        return count2;
       } else if (identity.isPair(node)) {
         const kc = getAliasCount(doc, node.key, anchors2);
         const vc = getAliasCount(doc, node.value, anchors2);
@@ -724,9 +724,9 @@ var require_Alias = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Scalar.js
+// ../../node_modules/yaml/dist/nodes/Scalar.js
 var require_Scalar = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Scalar.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/Scalar.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Node = require_Node();
@@ -754,9 +754,9 @@ var require_Scalar = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/doc/createNode.js
+// ../../node_modules/yaml/dist/doc/createNode.js
 var require_createNode = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/doc/createNode.js"(exports) {
+  "../../node_modules/yaml/dist/doc/createNode.js"(exports) {
     "use strict";
     var Alias = require_Alias();
     var identity = require_identity();
@@ -829,9 +829,9 @@ var require_createNode = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Collection.js
+// ../../node_modules/yaml/dist/nodes/Collection.js
 var require_Collection = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Collection.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/Collection.js"(exports) {
     "use strict";
     var createNode = require_createNode();
     var identity = require_identity();
@@ -972,9 +972,9 @@ var require_Collection = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyComment.js
+// ../../node_modules/yaml/dist/stringify/stringifyComment.js
 var require_stringifyComment = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyComment.js"(exports) {
+  "../../node_modules/yaml/dist/stringify/stringifyComment.js"(exports) {
     "use strict";
     var stringifyComment = (str) => str.replace(/^(?!$)(?: $)?/gm, "#");
     function indentComment(comment, indent) {
@@ -989,9 +989,9 @@ var require_stringifyComment = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/stringify/foldFlowLines.js
+// ../../node_modules/yaml/dist/stringify/foldFlowLines.js
 var require_foldFlowLines = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/stringify/foldFlowLines.js"(exports) {
+  "../../node_modules/yaml/dist/stringify/foldFlowLines.js"(exports) {
     "use strict";
     var FOLD_FLOW = "flow";
     var FOLD_BLOCK = "block";
@@ -1125,9 +1125,9 @@ ${indent}${text.slice(fold2 + 1, end2)}`;
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyString.js
+// ../../node_modules/yaml/dist/stringify/stringifyString.js
 var require_stringifyString = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyString.js"(exports) {
+  "../../node_modules/yaml/dist/stringify/stringifyString.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var foldFlowLines = require_foldFlowLines();
@@ -1408,9 +1408,9 @@ ${indent}`);
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringify.js
+// ../../node_modules/yaml/dist/stringify/stringify.js
 var require_stringify = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringify.js"(exports) {
+  "../../node_modules/yaml/dist/stringify/stringify.js"(exports) {
     "use strict";
     var anchors = require_anchors();
     var identity = require_identity();
@@ -1532,9 +1532,9 @@ ${ctx.indent}${str}`;
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyPair.js
+// ../../node_modules/yaml/dist/stringify/stringifyPair.js
 var require_stringifyPair = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyPair.js"(exports) {
+  "../../node_modules/yaml/dist/stringify/stringifyPair.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -1665,9 +1665,9 @@ ${ctx.indent}`;
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/log.js
+// ../../node_modules/yaml/dist/log.js
 var require_log = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/log.js"(exports) {
+  "../../node_modules/yaml/dist/log.js"(exports) {
     "use strict";
     var node_process = __require("process");
     function debug(logLevel, ...messages) {
@@ -1687,9 +1687,9 @@ var require_log = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/merge.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/merge.js
 var require_merge = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -1747,9 +1747,9 @@ var require_merge = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/addPairToJSMap.js
+// ../../node_modules/yaml/dist/nodes/addPairToJSMap.js
 var require_addPairToJSMap = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/addPairToJSMap.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/addPairToJSMap.js"(exports) {
     "use strict";
     var log = require_log();
     var merge = require_merge();
@@ -1811,9 +1811,9 @@ var require_addPairToJSMap = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Pair.js
+// ../../node_modules/yaml/dist/nodes/Pair.js
 var require_Pair = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/Pair.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/Pair.js"(exports) {
     "use strict";
     var createNode = require_createNode();
     var stringifyPair = require_stringifyPair();
@@ -1851,9 +1851,9 @@ var require_Pair = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyCollection.js
+// ../../node_modules/yaml/dist/stringify/stringifyCollection.js
 var require_stringifyCollection = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
+  "../../node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
     "use strict";
     var identity = require_identity();
     var stringify = require_stringify();
@@ -2002,9 +2002,9 @@ ${indent}${end}`;
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/YAMLMap.js
+// ../../node_modules/yaml/dist/nodes/YAMLMap.js
 var require_YAMLMap = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/YAMLMap.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/YAMLMap.js"(exports) {
     "use strict";
     var stringifyCollection = require_stringifyCollection();
     var addPairToJSMap = require_addPairToJSMap();
@@ -2146,9 +2146,9 @@ var require_YAMLMap = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/common/map.js
+// ../../node_modules/yaml/dist/schema/common/map.js
 var require_map = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/common/map.js"(exports) {
+  "../../node_modules/yaml/dist/schema/common/map.js"(exports) {
     "use strict";
     var identity = require_identity();
     var YAMLMap = require_YAMLMap();
@@ -2168,9 +2168,9 @@ var require_map = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/nodes/YAMLSeq.js
+// ../../node_modules/yaml/dist/nodes/YAMLSeq.js
 var require_YAMLSeq = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/nodes/YAMLSeq.js"(exports) {
+  "../../node_modules/yaml/dist/nodes/YAMLSeq.js"(exports) {
     "use strict";
     var createNode = require_createNode();
     var stringifyCollection = require_stringifyCollection();
@@ -2284,9 +2284,9 @@ var require_YAMLSeq = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/common/seq.js
+// ../../node_modules/yaml/dist/schema/common/seq.js
 var require_seq = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/common/seq.js"(exports) {
+  "../../node_modules/yaml/dist/schema/common/seq.js"(exports) {
     "use strict";
     var identity = require_identity();
     var YAMLSeq = require_YAMLSeq();
@@ -2306,9 +2306,9 @@ var require_seq = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/common/string.js
+// ../../node_modules/yaml/dist/schema/common/string.js
 var require_string = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/common/string.js"(exports) {
+  "../../node_modules/yaml/dist/schema/common/string.js"(exports) {
     "use strict";
     var stringifyString = require_stringifyString();
     var string = {
@@ -2325,9 +2325,9 @@ var require_string = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/common/null.js
+// ../../node_modules/yaml/dist/schema/common/null.js
 var require_null = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/common/null.js"(exports) {
+  "../../node_modules/yaml/dist/schema/common/null.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var nullTag = {
@@ -2343,9 +2343,9 @@ var require_null = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/core/bool.js
+// ../../node_modules/yaml/dist/schema/core/bool.js
 var require_bool = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/core/bool.js"(exports) {
+  "../../node_modules/yaml/dist/schema/core/bool.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var boolTag = {
@@ -2367,9 +2367,9 @@ var require_bool = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyNumber.js
+// ../../node_modules/yaml/dist/stringify/stringifyNumber.js
 var require_stringifyNumber = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyNumber.js"(exports) {
+  "../../node_modules/yaml/dist/stringify/stringifyNumber.js"(exports) {
     "use strict";
     function stringifyNumber({ format, minFractionDigits, tag, value }) {
       if (typeof value === "bigint")
@@ -2394,9 +2394,9 @@ var require_stringifyNumber = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/core/float.js
+// ../../node_modules/yaml/dist/schema/core/float.js
 var require_float = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/core/float.js"(exports) {
+  "../../node_modules/yaml/dist/schema/core/float.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
@@ -2440,9 +2440,9 @@ var require_float = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/core/int.js
+// ../../node_modules/yaml/dist/schema/core/int.js
 var require_int = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/core/int.js"(exports) {
+  "../../node_modules/yaml/dist/schema/core/int.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
@@ -2485,9 +2485,9 @@ var require_int = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/core/schema.js
+// ../../node_modules/yaml/dist/schema/core/schema.js
 var require_schema = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/core/schema.js"(exports) {
+  "../../node_modules/yaml/dist/schema/core/schema.js"(exports) {
     "use strict";
     var map = require_map();
     var _null = require_null();
@@ -2513,9 +2513,9 @@ var require_schema = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/json/schema.js
+// ../../node_modules/yaml/dist/schema/json/schema.js
 var require_schema2 = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/json/schema.js"(exports) {
+  "../../node_modules/yaml/dist/schema/json/schema.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var map = require_map();
@@ -2580,9 +2580,9 @@ var require_schema2 = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/binary.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/binary.js
 var require_binary = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/binary.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/binary.js"(exports) {
     "use strict";
     var node_buffer = __require("buffer");
     var Scalar = require_Scalar();
@@ -2646,9 +2646,9 @@ var require_binary = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/pairs.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/pairs.js
 var require_pairs = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -2724,9 +2724,9 @@ ${cn.comment}` : item.comment;
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/omap.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/omap.js
 var require_omap = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports) {
     "use strict";
     var identity = require_identity();
     var toJS = require_toJS();
@@ -2802,9 +2802,9 @@ var require_omap = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/bool.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/bool.js
 var require_bool2 = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     function boolStringify({ value, source }, ctx) {
@@ -2834,9 +2834,9 @@ var require_bool2 = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/float.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/float.js
 var require_float2 = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/float.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/float.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var stringifyNumber = require_stringifyNumber();
@@ -2883,9 +2883,9 @@ var require_float2 = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/int.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/int.js
 var require_int2 = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/int.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/int.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
@@ -2962,9 +2962,9 @@ var require_int2 = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/set.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/set.js
 var require_set = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -3051,9 +3051,9 @@ var require_set = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/timestamp.js
 var require_timestamp = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     function parseSexagesimal(str, asBigInt) {
@@ -3139,9 +3139,9 @@ var require_timestamp = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/schema.js
+// ../../node_modules/yaml/dist/schema/yaml-1.1/schema.js
 var require_schema3 = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/yaml-1.1/schema.js"(exports) {
+  "../../node_modules/yaml/dist/schema/yaml-1.1/schema.js"(exports) {
     "use strict";
     var map = require_map();
     var _null = require_null();
@@ -3183,9 +3183,9 @@ var require_schema3 = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/tags.js
+// ../../node_modules/yaml/dist/schema/tags.js
 var require_tags = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/tags.js"(exports) {
+  "../../node_modules/yaml/dist/schema/tags.js"(exports) {
     "use strict";
     var map = require_map();
     var _null = require_null();
@@ -3277,9 +3277,9 @@ var require_tags = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/schema/Schema.js
+// ../../node_modules/yaml/dist/schema/Schema.js
 var require_Schema = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/schema/Schema.js"(exports) {
+  "../../node_modules/yaml/dist/schema/Schema.js"(exports) {
     "use strict";
     var identity = require_identity();
     var map = require_map();
@@ -3309,9 +3309,9 @@ var require_Schema = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyDocument.js
+// ../../node_modules/yaml/dist/stringify/stringifyDocument.js
 var require_stringifyDocument = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
+  "../../node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
     "use strict";
     var identity = require_identity();
     var stringify = require_stringify();
@@ -3389,9 +3389,9 @@ var require_stringifyDocument = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/doc/Document.js
+// ../../node_modules/yaml/dist/doc/Document.js
 var require_Document = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/doc/Document.js"(exports) {
+  "../../node_modules/yaml/dist/doc/Document.js"(exports) {
     "use strict";
     var Alias = require_Alias();
     var Collection = require_Collection();
@@ -3665,8 +3665,8 @@ var require_Document = __commonJS({
         };
         const res = toJS.toJS(this.contents, jsonArg ?? "", ctx);
         if (typeof onAnchor === "function")
-          for (const { count, res: res2 } of ctx.anchors.values())
-            onAnchor(res2, count);
+          for (const { count: count2, res: res2 } of ctx.anchors.values())
+            onAnchor(res2, count2);
         return typeof reviver === "function" ? applyReviver.applyReviver(reviver, { "": res }, "", res) : res;
       }
       /**
@@ -3698,9 +3698,9 @@ var require_Document = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/errors.js
+// ../../node_modules/yaml/dist/errors.js
 var require_errors = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/errors.js"(exports) {
+  "../../node_modules/yaml/dist/errors.js"(exports) {
     "use strict";
     var YAMLError = class extends Error {
       constructor(name2, pos, code2, message) {
@@ -3743,12 +3743,12 @@ var require_errors = __commonJS({
         lineStr = prev + lineStr;
       }
       if (/[^ ]/.test(lineStr)) {
-        let count = 1;
+        let count2 = 1;
         const end = error.linePos[1];
         if (end?.line === line && end.col > col) {
-          count = Math.max(1, Math.min(end.col - col, 80 - ci));
+          count2 = Math.max(1, Math.min(end.col - col, 80 - ci));
         }
-        const pointer = " ".repeat(ci) + "^".repeat(count);
+        const pointer = " ".repeat(ci) + "^".repeat(count2);
         error.message += `:
 
 ${lineStr}
@@ -3763,9 +3763,9 @@ ${pointer}
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-props.js
+// ../../node_modules/yaml/dist/compose/resolve-props.js
 var require_resolve_props = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-props.js"(exports) {
+  "../../node_modules/yaml/dist/compose/resolve-props.js"(exports) {
     "use strict";
     function resolveProps(tokens, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
       let spaceBefore = false;
@@ -3897,9 +3897,9 @@ var require_resolve_props = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/util-contains-newline.js
+// ../../node_modules/yaml/dist/compose/util-contains-newline.js
 var require_util_contains_newline = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/util-contains-newline.js"(exports) {
+  "../../node_modules/yaml/dist/compose/util-contains-newline.js"(exports) {
     "use strict";
     function containsNewline(key) {
       if (!key)
@@ -3939,9 +3939,9 @@ var require_util_contains_newline = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/util-flow-indent-check.js
+// ../../node_modules/yaml/dist/compose/util-flow-indent-check.js
 var require_util_flow_indent_check = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/util-flow-indent-check.js"(exports) {
+  "../../node_modules/yaml/dist/compose/util-flow-indent-check.js"(exports) {
     "use strict";
     var utilContainsNewline = require_util_contains_newline();
     function flowIndentCheck(indent, fc, onError) {
@@ -3957,9 +3957,9 @@ var require_util_flow_indent_check = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/util-map-includes.js
+// ../../node_modules/yaml/dist/compose/util-map-includes.js
 var require_util_map_includes = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/util-map-includes.js"(exports) {
+  "../../node_modules/yaml/dist/compose/util-map-includes.js"(exports) {
     "use strict";
     var identity = require_identity();
     function mapIncludes(ctx, items, search) {
@@ -3973,9 +3973,9 @@ var require_util_map_includes = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-block-map.js
+// ../../node_modules/yaml/dist/compose/resolve-block-map.js
 var require_resolve_block_map = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-block-map.js"(exports) {
+  "../../node_modules/yaml/dist/compose/resolve-block-map.js"(exports) {
     "use strict";
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
@@ -3992,10 +3992,10 @@ var require_resolve_block_map = __commonJS({
       let offset = bm.offset;
       let commentEnd = null;
       for (const collItem of bm.items) {
-        const { start, key, sep, value } = collItem;
+        const { start, key, sep: sep2, value } = collItem;
         const keyProps = resolveProps.resolveProps(start, {
           indicator: "explicit-key-ind",
-          next: key ?? sep?.[0],
+          next: key ?? sep2?.[0],
           offset,
           onError,
           parentIndent: bm.indent,
@@ -4009,7 +4009,7 @@ var require_resolve_block_map = __commonJS({
             else if ("indent" in key && key.indent !== bm.indent)
               onError(offset, "BAD_INDENT", startColMsg);
           }
-          if (!keyProps.anchor && !keyProps.tag && !sep) {
+          if (!keyProps.anchor && !keyProps.tag && !sep2) {
             commentEnd = keyProps.end;
             if (keyProps.comment) {
               if (map.comment)
@@ -4033,7 +4033,7 @@ var require_resolve_block_map = __commonJS({
         ctx.atKey = false;
         if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
           onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-        const valueProps = resolveProps.resolveProps(sep ?? [], {
+        const valueProps = resolveProps.resolveProps(sep2 ?? [], {
           indicator: "map-value-ind",
           next: value,
           offset: keyNode.range[2],
@@ -4049,7 +4049,7 @@ var require_resolve_block_map = __commonJS({
             if (ctx.options.strict && keyProps.start < valueProps.found.offset - 1024)
               onError(keyNode.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key");
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep, null, valueProps, onError);
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep2, null, valueProps, onError);
           if (ctx.schema.compat)
             utilFlowIndentCheck.flowIndentCheck(bm.indent, value, onError);
           offset = valueNode.range[2];
@@ -4081,9 +4081,9 @@ var require_resolve_block_map = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-block-seq.js
+// ../../node_modules/yaml/dist/compose/resolve-block-seq.js
 var require_resolve_block_seq = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-block-seq.js"(exports) {
+  "../../node_modules/yaml/dist/compose/resolve-block-seq.js"(exports) {
     "use strict";
     var YAMLSeq = require_YAMLSeq();
     var resolveProps = require_resolve_props();
@@ -4132,15 +4132,15 @@ var require_resolve_block_seq = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-end.js
+// ../../node_modules/yaml/dist/compose/resolve-end.js
 var require_resolve_end = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-end.js"(exports) {
+  "../../node_modules/yaml/dist/compose/resolve-end.js"(exports) {
     "use strict";
     function resolveEnd(end, offset, reqSpace, onError) {
       let comment = "";
       if (end) {
         let hasSpace = false;
-        let sep = "";
+        let sep2 = "";
         for (const token of end) {
           const { source, type } = token;
           switch (type) {
@@ -4154,13 +4154,13 @@ var require_resolve_end = __commonJS({
               if (!comment)
                 comment = cb;
               else
-                comment += sep + cb;
-              sep = "";
+                comment += sep2 + cb;
+              sep2 = "";
               break;
             }
             case "newline":
               if (comment)
-                sep += source;
+                sep2 += source;
               hasSpace = true;
               break;
             default:
@@ -4175,9 +4175,9 @@ var require_resolve_end = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-flow-collection.js
+// ../../node_modules/yaml/dist/compose/resolve-flow-collection.js
 var require_resolve_flow_collection = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports) {
+  "../../node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
@@ -4203,18 +4203,18 @@ var require_resolve_flow_collection = __commonJS({
       let offset = fc.offset + fc.start.source.length;
       for (let i = 0; i < fc.items.length; ++i) {
         const collItem = fc.items[i];
-        const { start, key, sep, value } = collItem;
+        const { start, key, sep: sep2, value } = collItem;
         const props = resolveProps.resolveProps(start, {
           flow: fcName,
           indicator: "explicit-key-ind",
-          next: key ?? sep?.[0],
+          next: key ?? sep2?.[0],
           offset,
           onError,
           parentIndent: fc.indent,
           startOnNewline: false
         });
         if (!props.found) {
-          if (!props.anchor && !props.tag && !sep && !value) {
+          if (!props.anchor && !props.tag && !sep2 && !value) {
             if (i === 0 && props.comma)
               onError(props.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${fcName}`);
             else if (i < fc.items.length - 1)
@@ -4268,8 +4268,8 @@ var require_resolve_flow_collection = __commonJS({
             }
           }
         }
-        if (!isMap && !sep && !props.found) {
-          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep, null, props, onError);
+        if (!isMap && !sep2 && !props.found) {
+          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep2, null, props, onError);
           coll.items.push(valueNode);
           offset = valueNode.range[2];
           if (isBlock(value))
@@ -4281,7 +4281,7 @@ var require_resolve_flow_collection = __commonJS({
           if (isBlock(key))
             onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
           ctx.atKey = false;
-          const valueProps = resolveProps.resolveProps(sep ?? [], {
+          const valueProps = resolveProps.resolveProps(sep2 ?? [], {
             flow: fcName,
             indicator: "map-value-ind",
             next: value,
@@ -4292,8 +4292,8 @@ var require_resolve_flow_collection = __commonJS({
           });
           if (valueProps.found) {
             if (!isMap && !props.found && ctx.options.strict) {
-              if (sep)
-                for (const st of sep) {
+              if (sep2)
+                for (const st of sep2) {
                   if (st === valueProps.found)
                     break;
                   if (st.type === "newline") {
@@ -4310,7 +4310,7 @@ var require_resolve_flow_collection = __commonJS({
             else
               onError(valueProps.start, "MISSING_CHAR", `Missing , or : between ${fcName} items`);
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep, null, valueProps, onError) : null;
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep2, null, valueProps, onError) : null;
           if (valueNode) {
             if (isBlock(value))
               onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg);
@@ -4369,9 +4369,9 @@ var require_resolve_flow_collection = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/compose-collection.js
+// ../../node_modules/yaml/dist/compose/compose-collection.js
 var require_compose_collection = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/compose-collection.js"(exports) {
+  "../../node_modules/yaml/dist/compose/compose-collection.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -4434,9 +4434,9 @@ var require_compose_collection = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-block-scalar.js
+// ../../node_modules/yaml/dist/compose/resolve-block-scalar.js
 var require_resolve_block_scalar = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports) {
+  "../../node_modules/yaml/dist/compose/resolve-block-scalar.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     function resolveBlockScalar(ctx, scalar, onError) {
@@ -4490,7 +4490,7 @@ var require_resolve_block_scalar = __commonJS({
           chompStart = i + 1;
       }
       let value = "";
-      let sep = "";
+      let sep2 = "";
       let prevMoreIndented = false;
       for (let i = 0; i < contentStart; ++i)
         value += lines[i][0].slice(trimIndent) + "\n";
@@ -4507,24 +4507,24 @@ var require_resolve_block_scalar = __commonJS({
           indent = "";
         }
         if (type === Scalar.Scalar.BLOCK_LITERAL) {
-          value += sep + indent.slice(trimIndent) + content;
-          sep = "\n";
+          value += sep2 + indent.slice(trimIndent) + content;
+          sep2 = "\n";
         } else if (indent.length > trimIndent || content[0] === "	") {
-          if (sep === " ")
-            sep = "\n";
-          else if (!prevMoreIndented && sep === "\n")
-            sep = "\n\n";
-          value += sep + indent.slice(trimIndent) + content;
-          sep = "\n";
+          if (sep2 === " ")
+            sep2 = "\n";
+          else if (!prevMoreIndented && sep2 === "\n")
+            sep2 = "\n\n";
+          value += sep2 + indent.slice(trimIndent) + content;
+          sep2 = "\n";
           prevMoreIndented = true;
         } else if (content === "") {
-          if (sep === "\n")
+          if (sep2 === "\n")
             value += "\n";
           else
-            sep = "\n";
+            sep2 = "\n";
         } else {
-          value += sep + content;
-          sep = " ";
+          value += sep2 + content;
+          sep2 = " ";
           prevMoreIndented = false;
         }
       }
@@ -4617,9 +4617,9 @@ var require_resolve_block_scalar = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-flow-scalar.js
+// ../../node_modules/yaml/dist/compose/resolve-flow-scalar.js
 var require_resolve_flow_scalar = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/resolve-flow-scalar.js"(exports) {
+  "../../node_modules/yaml/dist/compose/resolve-flow-scalar.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
     var resolveEnd = require_resolve_end();
@@ -4706,25 +4706,25 @@ var require_resolve_flow_scalar = __commonJS({
       if (!match)
         return source;
       let res = match[1];
-      let sep = " ";
+      let sep2 = " ";
       let pos = first.lastIndex;
       line.lastIndex = pos;
       while (match = line.exec(source)) {
         if (match[1] === "") {
-          if (sep === "\n")
-            res += sep;
+          if (sep2 === "\n")
+            res += sep2;
           else
-            sep = "\n";
+            sep2 = "\n";
         } else {
-          res += sep + match[1];
-          sep = " ";
+          res += sep2 + match[1];
+          sep2 = " ";
         }
         pos = line.lastIndex;
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
       match = last.exec(source);
-      return res + sep + (match?.[1] ?? "");
+      return res + sep2 + (match?.[1] ?? "");
     }
     function doubleQuotedValue(source, onError) {
       let res = "";
@@ -4837,9 +4837,9 @@ var require_resolve_flow_scalar = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/compose-scalar.js
+// ../../node_modules/yaml/dist/compose/compose-scalar.js
 var require_compose_scalar = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/compose-scalar.js"(exports) {
+  "../../node_modules/yaml/dist/compose/compose-scalar.js"(exports) {
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
@@ -4918,9 +4918,9 @@ var require_compose_scalar = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/util-empty-scalar-position.js
+// ../../node_modules/yaml/dist/compose/util-empty-scalar-position.js
 var require_util_empty_scalar_position = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/util-empty-scalar-position.js"(exports) {
+  "../../node_modules/yaml/dist/compose/util-empty-scalar-position.js"(exports) {
     "use strict";
     function emptyScalarPosition(offset, before, pos) {
       if (before) {
@@ -4948,9 +4948,9 @@ var require_util_empty_scalar_position = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/compose-node.js
+// ../../node_modules/yaml/dist/compose/compose-node.js
 var require_compose_node = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/compose-node.js"(exports) {
+  "../../node_modules/yaml/dist/compose/compose-node.js"(exports) {
     "use strict";
     var Alias = require_Alias();
     var identity = require_identity();
@@ -5054,9 +5054,9 @@ var require_compose_node = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/compose-doc.js
+// ../../node_modules/yaml/dist/compose/compose-doc.js
 var require_compose_doc = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/compose-doc.js"(exports) {
+  "../../node_modules/yaml/dist/compose/compose-doc.js"(exports) {
     "use strict";
     var Document = require_Document();
     var composeNode = require_compose_node();
@@ -5097,9 +5097,9 @@ var require_compose_doc = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/compose/composer.js
+// ../../node_modules/yaml/dist/compose/composer.js
 var require_composer = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/compose/composer.js"(exports) {
+  "../../node_modules/yaml/dist/compose/composer.js"(exports) {
     "use strict";
     var node_process = __require("process");
     var directives = require_directives();
@@ -5305,9 +5305,9 @@ ${end.comment}` : end.comment;
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/parse/cst-scalar.js
+// ../../node_modules/yaml/dist/parse/cst-scalar.js
 var require_cst_scalar = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/parse/cst-scalar.js"(exports) {
+  "../../node_modules/yaml/dist/parse/cst-scalar.js"(exports) {
     "use strict";
     var resolveBlockScalar = require_resolve_block_scalar();
     var resolveFlowScalar = require_resolve_flow_scalar();
@@ -5490,9 +5490,9 @@ var require_cst_scalar = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/parse/cst-stringify.js
+// ../../node_modules/yaml/dist/parse/cst-stringify.js
 var require_cst_stringify = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/parse/cst-stringify.js"(exports) {
+  "../../node_modules/yaml/dist/parse/cst-stringify.js"(exports) {
     "use strict";
     var stringify = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
     function stringifyToken(token) {
@@ -5534,14 +5534,14 @@ var require_cst_stringify = __commonJS({
         }
       }
     }
-    function stringifyItem({ start, key, sep, value }) {
+    function stringifyItem({ start, key, sep: sep2, value }) {
       let res = "";
       for (const st of start)
         res += st.source;
       if (key)
         res += stringifyToken(key);
-      if (sep)
-        for (const st of sep)
+      if (sep2)
+        for (const st of sep2)
           res += st.source;
       if (value)
         res += stringifyToken(value);
@@ -5551,9 +5551,9 @@ var require_cst_stringify = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/parse/cst-visit.js
+// ../../node_modules/yaml/dist/parse/cst-visit.js
 var require_cst_visit = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/parse/cst-visit.js"(exports) {
+  "../../node_modules/yaml/dist/parse/cst-visit.js"(exports) {
     "use strict";
     var BREAK = Symbol("break visit");
     var SKIP = Symbol("skip children");
@@ -5613,9 +5613,9 @@ var require_cst_visit = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/parse/cst.js
+// ../../node_modules/yaml/dist/parse/cst.js
 var require_cst = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/parse/cst.js"(exports) {
+  "../../node_modules/yaml/dist/parse/cst.js"(exports) {
     "use strict";
     var cstScalar = require_cst_scalar();
     var cstStringify = require_cst_stringify();
@@ -5715,9 +5715,9 @@ var require_cst = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/parse/lexer.js
+// ../../node_modules/yaml/dist/parse/lexer.js
 var require_lexer = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/parse/lexer.js"(exports) {
+  "../../node_modules/yaml/dist/parse/lexer.js"(exports) {
     "use strict";
     var cst = require_cst();
     function isEmpty(ch) {
@@ -6304,9 +6304,9 @@ var require_lexer = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/parse/line-counter.js
+// ../../node_modules/yaml/dist/parse/line-counter.js
 var require_line_counter = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/parse/line-counter.js"(exports) {
+  "../../node_modules/yaml/dist/parse/line-counter.js"(exports) {
     "use strict";
     var LineCounter = class {
       constructor() {
@@ -6335,9 +6335,9 @@ var require_line_counter = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/parse/parser.js
+// ../../node_modules/yaml/dist/parse/parser.js
 var require_parser = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/parse/parser.js"(exports) {
+  "../../node_modules/yaml/dist/parse/parser.js"(exports) {
     "use strict";
     var node_process = __require("process");
     var cst = require_cst();
@@ -6708,18 +6708,18 @@ var require_parser = __commonJS({
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start = getFirstKeyStartProps(prev);
-          let sep;
+          let sep2;
           if (scalar.end) {
-            sep = scalar.end;
-            sep.push(this.sourceToken);
+            sep2 = scalar.end;
+            sep2.push(this.sourceToken);
             delete scalar.end;
           } else
-            sep = [this.sourceToken];
+            sep2 = [this.sourceToken];
           const map = {
             type: "block-map",
             offset: scalar.offset,
             indent: scalar.indent,
-            items: [{ start, key: scalar, sep }]
+            items: [{ start, key: scalar, sep: sep2 }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map;
@@ -6872,15 +6872,15 @@ var require_parser = __commonJS({
                 } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
                   const start2 = getFirstKeyStartProps(it.start);
                   const key = it.key;
-                  const sep = it.sep;
-                  sep.push(this.sourceToken);
+                  const sep2 = it.sep;
+                  sep2.push(this.sourceToken);
                   delete it.key;
                   delete it.sep;
                   this.stack.push({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start: start2, key, sep }]
+                    items: [{ start: start2, key, sep: sep2 }]
                   });
                 } else if (start.length > 0) {
                   it.sep = it.sep.concat(start, this.sourceToken);
@@ -7074,13 +7074,13 @@ var require_parser = __commonJS({
             const prev = getPrevProps(parent);
             const start = getFirstKeyStartProps(prev);
             fixFlowSeqItems(fc);
-            const sep = fc.end.splice(1, fc.end.length);
-            sep.push(this.sourceToken);
+            const sep2 = fc.end.splice(1, fc.end.length);
+            sep2.push(this.sourceToken);
             const map = {
               type: "block-map",
               offset: fc.offset,
               indent: fc.indent,
-              items: [{ start, key: fc, sep }]
+              items: [{ start, key: fc, sep: sep2 }]
             };
             this.onKeyLine = true;
             this.stack[this.stack.length - 1] = map;
@@ -7209,9 +7209,9 @@ var require_parser = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/public-api.js
+// ../../node_modules/yaml/dist/public-api.js
 var require_public_api = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/public-api.js"(exports) {
+  "../../node_modules/yaml/dist/public-api.js"(exports) {
     "use strict";
     var composer = require_composer();
     var Document = require_Document();
@@ -7306,9 +7306,9 @@ var require_public_api = __commonJS({
   }
 });
 
-// ../../../coldtea-boba-int/node_modules/yaml/dist/index.js
+// ../../node_modules/yaml/dist/index.js
 var require_dist = __commonJS({
-  "../../../coldtea-boba-int/node_modules/yaml/dist/index.js"(exports) {
+  "../../node_modules/yaml/dist/index.js"(exports) {
     "use strict";
     var composer = require_composer();
     var Document = require_Document();
@@ -7359,28 +7359,400 @@ var require_dist = __commonJS({
 });
 
 // src/main.ts
-import { join } from "node:path";
+import { join as join2 } from "node:path";
 import { tmpdir } from "node:os";
-import { spawnSync as spawnSync2 } from "node:child_process";
+import { spawnSync as spawnSync3 } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   appendFileSync,
   existsSync,
-  mkdirSync,
-  readFileSync as readFileSync3,
-  rmSync
+  mkdirSync as mkdirSync2,
+  readFileSync as readFileSync4,
+  rmSync as rmSync2
 } from "node:fs";
 
 // src/environment.ts
 var DROPPED_PREFIXES = ["INPUT_", "ACTIONS_", "STATE_"];
 var DROPPED_NAMES = /* @__PURE__ */ new Set(["GITHUB_TOKEN", "RUNNER_TRACKING_ID"]);
-function jobEnvironment(environment, secrets) {
+var OIDC_REQUEST_NAMES = [
+  "ACTIONS_ID_TOKEN_REQUEST_URL",
+  "ACTIONS_ID_TOKEN_REQUEST_TOKEN"
+];
+function jobEnvironment(environment, secrets, oidc = false) {
   const hidden = new Set(secrets.filter(Boolean));
   return Object.fromEntries(
     Object.entries(environment).filter(
-      (entry) => typeof entry[1] === "string" && !DROPPED_NAMES.has(entry[0]) && !DROPPED_PREFIXES.some((prefix) => entry[0].startsWith(prefix)) && !hidden.has(entry[1])
+      (entry) => typeof entry[1] === "string" && (oidc && OIDC_REQUEST_NAMES.includes(entry[0]) || !DROPPED_NAMES.has(entry[0]) && !DROPPED_PREFIXES.some((prefix) => entry[0].startsWith(prefix)) && !hidden.has(entry[1]))
     )
   );
+}
+
+// src/reporters.ts
+function trueOrFalse(environment, name2, fallback) {
+  const value = environment[`INPUT_${name2.toUpperCase()}`]?.trim() ?? "";
+  switch (value.toLowerCase()) {
+    case "":
+      return fallback;
+    case "true":
+      return true;
+    case "false":
+      return false;
+    default:
+      throw new Error(`${name2} is true or false, not ${value}`);
+  }
+}
+function reporterInputs(environment) {
+  const configReporters = trueOrFalse(environment, "config-reporters", true);
+  const oidc = trueOrFalse(environment, "reporter-oidc", false);
+  return { configReporters, oidc: configReporters && oidc };
+}
+function commandData(text) {
+  return text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+}
+function reporterWarningCommands(warnings, mask) {
+  return warnings.map((line) => `::warning::${commandData(mask(line))}`);
+}
+
+// src/shellWords.ts
+function shellWords(text) {
+  const words = [];
+  let word = null;
+  let quote = null;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quote === "'") {
+      if (char === "'") quote = null;
+      else word += char;
+    } else if (quote === '"') {
+      if (char === '"') quote = null;
+      else if (char === "\\" && /[$`"\\]/.test(text[index + 1] ?? "")) {
+        index += 1;
+        word += text[index];
+      } else word += char;
+    } else if (char === "\\" && index + 1 < text.length) {
+      index += 1;
+      word = (word ?? "") + text[index];
+    } else if (char === "'" || char === '"') {
+      quote = char;
+      word ??= "";
+    } else if (/\s/.test(char)) {
+      if (word !== null) words.push(word);
+      word = null;
+    } else {
+      word = (word ?? "") + char;
+    }
+  }
+  if (quote) throw new Error(`args has an unclosed ${quote}`);
+  if (word !== null) words.push(word);
+  return words;
+}
+
+// src/outputs.ts
+import { spawnSync } from "node:child_process";
+import {
+  constants,
+  copyFileSync,
+  createWriteStream,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs";
+import {
+  basename,
+  dirname,
+  extname,
+  isAbsolute,
+  join,
+  normalize,
+  relative,
+  sep
+} from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+function outputsInput(text) {
+  return text.split("\n").map((line) => line.trim()).filter(Boolean);
+}
+function handedOf(header) {
+  if (!header) return null;
+  try {
+    const parsed = JSON.parse(decodeURIComponent(header));
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const list2 = (key) => {
+      const value = Reflect.get(parsed, key);
+      return Array.isArray(value) ? value.filter((each) => typeof each === "string") : [];
+    };
+    const count2 = (key) => {
+      const value = Reflect.get(parsed, key);
+      return typeof value === "number" ? value : 0;
+    };
+    const state = Reflect.get(parsed, "state");
+    if (state !== "ready" && state !== "none" && state !== "withheld" && state !== "too_large")
+      return null;
+    const withheld = Reflect.get(parsed, "withheld");
+    return {
+      state,
+      ...withheld === "holds_value" || withheld === "not_checked" ? { withheld } : {},
+      files: count2("files"),
+      bytes: count2("bytes"),
+      folders: list2("folders"),
+      refused: list2("refused"),
+      collisions: list2("collisions"),
+      cleaned: list2("cleaned"),
+      refusedCount: count2("refusedCount"),
+      collisionCount: count2("collisionCount")
+    };
+  } catch {
+    return null;
+  }
+}
+var megabytes = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+var listed = (few, all) => few.join(", ") + (all > few.length ? ` and ${all - few.length} more` : "");
+function withheldLine(reason) {
+  switch (reason) {
+    case "holds_value":
+      return "Boba kept the files the suite wrote: one of them holds a value Boba masks in the report";
+    case "not_checked":
+      return "Boba kept the files the suite wrote: they could not be read whole for values Boba masks in the report";
+    case void 0:
+      return "Boba kept the files the suite wrote: they may hold values Boba masks in the report";
+    default: {
+      const never = reason;
+      throw new Error(`Unknown withheld reason ${String(never)}`);
+    }
+  }
+}
+function outputsLines(handed) {
+  const lines = [];
+  switch (handed.state) {
+    case "ready":
+      lines.push(
+        `Boba put ${handed.files} files (${megabytes(handed.bytes)}) the suite wrote into the checkout: ${handed.folders.join(", ")}`
+      );
+      break;
+    case "none":
+      lines.push("The suite wrote no files for the checkout");
+      break;
+    case "withheld":
+      lines.push(withheldLine(handed.withheld));
+      break;
+    case "too_large":
+      lines.push(
+        "Boba kept the files the suite wrote: together they pass 1 GB packed"
+      );
+      break;
+    default: {
+      const never = handed.state;
+      throw new Error(`Unknown outputs state ${String(never)}`);
+    }
+  }
+  if (handed.refusedCount)
+    lines.push(
+      `Boba left out paths outside the checkout: ${listed(handed.refused, handed.refusedCount)}`
+    );
+  if (handed.collisionCount)
+    lines.push(
+      `Several machines wrote these files differently; the first is at its path, the others beside it as name.boba-N: ${listed(handed.collisions, handed.collisionCount)}`
+    );
+  return lines;
+}
+function archiveRefusal(archive) {
+  const names = spawnSync("tar", ["-tPzf", archive], {
+    encoding: "utf8",
+    maxBuffer: 256 * 1048576
+  });
+  const kinds = spawnSync("tar", ["-tvPzf", archive], {
+    encoding: "utf8",
+    maxBuffer: 256 * 1048576
+  });
+  if (names.status !== 0 || kinds.status !== 0)
+    return "Boba could not read the archive";
+  for (const name2 of names.stdout.split("\n").filter(Boolean)) {
+    if (name2.startsWith("/") || name2.split("/").includes(".."))
+      return `it names a path outside the checkout: ${name2}`;
+  }
+  for (const line of kinds.stdout.split("\n").filter(Boolean)) {
+    if (!/^[-d]/.test(line))
+      return `it holds something other than a file or folder: ${line}`;
+  }
+  return null;
+}
+function mergedLastRun(kept, incoming) {
+  const read = (text) => {
+    try {
+      const parsed = JSON.parse(text);
+      if (typeof parsed !== "object" || parsed === null) return null;
+      const status = Reflect.get(parsed, "status");
+      const failed = Reflect.get(parsed, "failedTests");
+      if (typeof status !== "string" || !Array.isArray(failed)) return null;
+      return {
+        status,
+        failedTests: failed.filter(
+          (each) => typeof each === "string"
+        )
+      };
+    } catch {
+      return null;
+    }
+  };
+  const a = read(kept);
+  const b = read(incoming);
+  if (!a || !b) return null;
+  return JSON.stringify(
+    {
+      status: a.status === "failed" || b.status === "failed" ? "failed" : a.status,
+      failedTests: [.../* @__PURE__ */ new Set([...a.failedTests, ...b.failedTests])]
+    },
+    null,
+    2
+  );
+}
+function present(path) {
+  try {
+    return lstatSync(path);
+  } catch {
+    return null;
+  }
+}
+function throughLink(workspace, path) {
+  let at = workspace;
+  for (const segment of path.split("/")) {
+    at = join(at, segment);
+    const kind = present(at);
+    if (!kind) return false;
+    if (kind.isSymbolicLink()) return true;
+  }
+  return false;
+}
+function placeIntoCheckout(staged, workspace, since2) {
+  const collisions = [];
+  const linked = [];
+  for (const entry of readdirSync(staged, {
+    recursive: true,
+    withFileTypes: true
+  })) {
+    if (!entry.isFile()) continue;
+    const from = join(entry.parentPath, entry.name);
+    const path = relative(staged, from);
+    const to = join(workspace, path);
+    if (throughLink(workspace, path)) {
+      linked.push(path);
+      continue;
+    }
+    const kept = present(to);
+    if (kept && !kept.isFile()) {
+      collisions.push(path);
+      continue;
+    }
+    if (kept && kept.mtimeMs >= since2) {
+      const incoming = readFileSync(from);
+      const own = readFileSync(to);
+      if (incoming.equals(own)) continue;
+      const merged = basename(path) === ".last-run.json" ? mergedLastRun(own.toString("utf8"), incoming.toString("utf8")) : null;
+      if (merged !== null) {
+        writeFileSync(to, merged);
+        continue;
+      }
+      collisions.push(path);
+      const extension = extname(path);
+      const stem = to.slice(0, to.length - extension.length);
+      let copy = 2;
+      while (present(`${stem}.boba-${copy}${extension}`)) copy++;
+      copyFileSync(
+        from,
+        `${stem}.boba-${copy}${extension}`,
+        constants.COPYFILE_EXCL
+      );
+      continue;
+    }
+    try {
+      mkdirSync(dirname(to), { recursive: true });
+      copyFileSync(from, to, kept ? 0 : constants.COPYFILE_EXCL);
+    } catch {
+      collisions.push(path);
+    }
+  }
+  return { collisions, linked };
+}
+function clearCleaned(workspace, folders, since2) {
+  let removed = 0;
+  for (const folder of folders) {
+    const path = normalize(folder);
+    if (isAbsolute(path) || path === "." || path === ".." || path.startsWith(`..${sep}`) || throughLink(workspace, path) || !present(join(workspace, path))?.isDirectory())
+      continue;
+    for (const entry of readdirSync(join(workspace, path), {
+      recursive: true,
+      withFileTypes: true
+    })) {
+      if (!entry.isFile()) continue;
+      const file = join(entry.parentPath, entry.name);
+      if ((present(file)?.mtimeMs ?? since2) >= since2) continue;
+      rmSync(file, { force: true });
+      removed++;
+    }
+  }
+  return removed;
+}
+async function receiveOutputs(url, workspace, archive, since2) {
+  const staged = `${archive}.d`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 404) return;
+    const handed = handedOf(response.headers.get("x-boba-outputs"));
+    if (!handed || response.status !== 200 && response.status !== 204) {
+      console.log(
+        `Boba's outputs download answered ${response.status}; the files the suite wrote are not in the checkout`
+      );
+      return;
+    }
+    const cleared = clearCleaned(workspace, handed.cleaned, since2);
+    if (cleared)
+      console.log(
+        `Boba removed ${cleared} older files from the coverage folders the suite cleans before a run`
+      );
+    if (response.status === 200 && response.body) {
+      await pipeline(
+        Readable.fromWeb(response.body),
+        createWriteStream(archive)
+      );
+      const refusal = archiveRefusal(archive);
+      if (refusal) {
+        console.log(`Boba's outputs were not unpacked: ${refusal}`);
+        return;
+      }
+      rmSync(staged, { recursive: true, force: true });
+      mkdirSync(staged, { recursive: true });
+      const unpacked = spawnSync(
+        "tar",
+        ["-xzf", archive, "-C", staged, "--no-same-owner"],
+        { stdio: "inherit" }
+      );
+      if (unpacked.status !== 0) {
+        console.log("Boba's outputs did not unpack into the checkout");
+        return;
+      }
+      const placed = placeIntoCheckout(staged, workspace, since2);
+      handed.collisions = [...handed.collisions, ...placed.collisions].slice(
+        0,
+        5
+      );
+      handed.collisionCount += placed.collisions.length;
+      if (placed.linked.length)
+        console.log(
+          `Boba left out files whose place in the checkout goes through a link: ${listed(placed.linked.slice(0, 5), placed.linked.length)}`
+        );
+    }
+    for (const line of outputsLines(handed)) console.log(line);
+  } catch (error) {
+    console.log(
+      `Boba's outputs were not read: ${error instanceof Error ? error.message : String(error)}`
+    );
+  } finally {
+    rmSync(archive, { force: true });
+    rmSync(staged, { recursive: true, force: true });
+  }
 }
 
 // src/suites.ts
@@ -7397,11 +7769,22 @@ var OPEN_FAILURE_LIMIT = 5;
 var GROUP_LIST_LIMIT = 50;
 var COMMENT_LIMIT = 65e3;
 var FIRST_RUN = "Boba set up your app on this first run. Later pushes will reuse that setup and start faster.";
-function maskedLine(count) {
-  return count === 1 ? "1 credential your setup signed in with is masked wherever the report shows it. It only opens this job's own app." : `${count} credentials your setup signed in with are masked wherever the report shows them. They only open this job's own app.`;
+function maskedLine(count2) {
+  return count2 === 1 ? "1 credential your setup signed in with is masked wherever the report shows it. It only opens this job's own app." : `${count2} credentials your setup signed in with are masked wherever the report shows them. They only open this job's own app.`;
 }
 function stoppedEarlyLine(stopped) {
-  return `Stopped after the first failure. ${stopped.notRun} of ${stopped.total} tests not run.`;
+  switch (stopped.of) {
+    case "tests":
+      return `Stopped after the first failure. ${stopped.notRun} of ${stopped.total} tests not run.`;
+    case "files":
+      return `Stopped after the first failure. ${stopped.notRun} of ${stopped.total} test files not run.`;
+    case null:
+      return "Stopped after the first failure. The tests after it were not run.";
+    default: {
+      const never = stopped;
+      throw new Error(`Unknown stop ${JSON.stringify(never)}`);
+    }
+  }
 }
 function historyUnreadLine(error) {
   return `Boba could not read earlier results, so no failure is excused as also failing on main: ${error}`;
@@ -7463,6 +7846,97 @@ function runnableFile(file) {
 }
 function blamesChange(history) {
   return history.main !== null && history.changedFilesKnown && history.changedFiles.some(runnableFile);
+}
+function pythonOf(folder, has) {
+  const parts = folder.split("/").filter(Boolean);
+  for (let depth = parts.length; depth >= 0; depth -= 1) {
+    const at = (name2) => has([...parts.slice(0, depth), name2].join("/"));
+    if (at("uv.lock")) return "uv run python";
+    if (at("poetry.lock")) return "poetry run python";
+  }
+  return "python";
+}
+function pytestFolders(adapter) {
+  const configs = new Set(Object.values(adapter.configs).flat());
+  return [
+    ...new Set(
+      [...configs].map(
+        (config) => adapter.directories[config] ?? config.slice(0, Math.max(0, config.lastIndexOf("/")))
+      )
+    )
+  ];
+}
+function frameworkOf(input2) {
+  return input2.adapter?.framework ?? "playwright";
+}
+function frameworkName(adapter) {
+  if (!adapter) return "Playwright";
+  switch (adapter.framework) {
+    case "vitest":
+      return "Vitest";
+    case "pytest":
+      return "pytest";
+    default:
+      return assertNever(adapter.framework);
+  }
+}
+function configOf(adapter, outcome) {
+  const configs = adapter.configs[outcome.file] ?? [];
+  return configs.find(
+    (config) => outcome.project === config || outcome.project.startsWith(`${config} \u203A `)
+  ) ?? configs[0] ?? "";
+}
+function relativeTo(folder, file) {
+  return folder && file.startsWith(`${folder}/`) ? file.slice(folder.length + 1) : file;
+}
+function checkCommand(adapter, broken) {
+  if (!adapter)
+    return `npx playwright test ${[...new Set(broken.map((outcome) => outcome.file))].slice(0, 20).join(" ")}`;
+  switch (adapter.framework) {
+    case "vitest": {
+      const byConfig = /* @__PURE__ */ new Map();
+      for (const outcome of broken.slice(0, 20)) {
+        const config = configOf(adapter, outcome);
+        byConfig.set(
+          config,
+          (byConfig.get(config) ?? /* @__PURE__ */ new Set()).add(outcome.file)
+        );
+      }
+      return [...byConfig].map(([config, files]) => {
+        const folder = adapter.directories[config] ?? "";
+        const run = [
+          "npx vitest run",
+          ...config ? [`--config ${shellArgument(relativeTo(folder, config))}`] : [],
+          ...[...files].map(
+            (file) => shellArgument(relativeTo(folder, file))
+          )
+        ].join(" ");
+        return folder ? `(cd ${shellArgument(folder)} && ${run})` : run;
+      }).join("; ");
+    }
+    case "pytest": {
+      const byFolder = /* @__PURE__ */ new Map();
+      for (const outcome of broken.slice(0, 20)) {
+        const config = configOf(adapter, outcome);
+        const folder = adapter.directories[config] ?? config.slice(0, Math.max(0, config.lastIndexOf("/")));
+        const id = [relativeTo(folder, outcome.file), ...outcome.titlePath];
+        byFolder.set(folder, [
+          ...byFolder.get(folder) ?? [],
+          shellArgument(id.join("::"))
+        ]);
+      }
+      return [...byFolder].map(([folder, ids]) => {
+        const python = adapter.pythons?.[folder] ?? "python";
+        const run = `${python} -m pytest ${ids.join(" ")}`;
+        return folder ? `(cd ${shellArgument(folder)} && ${run})` : run;
+      }).join("; ");
+    }
+    default:
+      return assertNever(adapter.framework);
+  }
+}
+function shellArgument(value) {
+  return `"${value.replace(/[$`"\\]/g, "\\$&")}"`;
 }
 function testKey(input2) {
   return createHash("sha256").update(JSON.stringify([input2.project, input2.file, ...input2.titlePath])).digest("hex").slice(0, 16);
@@ -7586,6 +8060,15 @@ function classify(outcomes, history) {
     counts: countOutcomes(outcomes)
   };
 }
+var VERDICT_KEYS_LIMIT = 2e3;
+function verdictKeys(outcomes, history) {
+  const classified = classify(outcomes, history);
+  const keys = {
+    failingOnMain: classified.failingOnMain.map((outcome) => outcome.key),
+    infrastructure: classified.bobaErrors.map((outcome) => outcome.key)
+  };
+  return keys.failingOnMain.length > VERDICT_KEYS_LIMIT || keys.infrastructure.length > VERDICT_KEYS_LIMIT ? null : keys;
+}
 function toAnnotations(outcomes) {
   return outcomes.flatMap((outcome) => {
     switch (outcome.status) {
@@ -7629,13 +8112,35 @@ function formatDuration(ms) {
   return seconds % 60 ? `${minutes} ${seconds % 60} s` : minutes;
 }
 var QUOTE = (text) => `\u201C${text}\u201D`;
-function describeFailure(error) {
+function describeFailure(error, framework = "playwright") {
   const message = withoutCodeFrame(clean(error?.message));
   const lines = message.split("\n").map((line2) => line2.trim());
   const first = lines[0] ?? "";
   const field = (name2) => lines.find((line2) => name2.test(line2))?.replace(name2, "").trim() ?? null;
   const locator = field(/^Locator:\s*/);
   const matcher = /\.(to\w+)\(/.exec(first)?.[1] ?? null;
+  const snapshots = [
+    ...framework === "pytest" ? suiteSnapshotsOf(lines) : [],
+    ...playwrightSnapshotsOf(lines, matcher)
+  ];
+  if (snapshots.length) {
+    const [one, ...more] = snapshots;
+    const each = (snapshot) => `${snapshot.name} ${snapshot.what}`;
+    const tail = ` ${one.what}${more.length ? ` and ${more.length} more` : ""}`;
+    return {
+      // A long name gives way: the numbers are what the line is for.
+      short: truncate(
+        `${truncate(one.name, Math.max(20, 80 - tail.length))}${tail}`,
+        80
+      ),
+      quote: truncate(
+        more.length ? `${snapshots.length} screenshots differ from their saved snapshots: ${snapshots.map(each).join(", ")}` : `The screenshot ${each(one)}`,
+        300
+      ),
+      // One snapshot's failures in every browser and theme are one cause.
+      cause: `snapshot ${[...new Set(snapshots.map((snapshot) => snapshot.name.replace(/\[.*\]$/, "")))].sort().join(" ")}`
+    };
+  }
   const expected = unquote(
     field(/^Expected(?: substring| string| pattern)?:\s*/)
   );
@@ -7672,12 +8177,75 @@ function describeFailure(error) {
       cause: `${verb} ${target ?? ""}`
     };
   }
-  const line = first.replace(/^Error:\s*/, "") || "The test failed";
+  const next = framework !== "playwright" && first.endsWith(":") ? lines.slice(1).find((line2) => line2 !== "") ?? "" : "";
+  const line = `${first}${next ? ` ${next}` : ""}`.replace(/^Error:\s*/, "") || "The test failed";
   return {
     short: truncate(line, 80),
     quote: truncate(line, 300),
     cause: line.replace(/\d+/g, "#").replace(/(["'`]).*?\1/g, "\u2026")
   };
+}
+var count = (value) => Number(value).toLocaleString("en-US");
+var percentOf = (value) => `${Number(value.toFixed(2))}%`;
+function suiteSnapshotsOf(lines) {
+  const heading = lines.findIndex(
+    (line) => /Missing or mismatched snapshots:$/.test(line)
+  );
+  if (heading < 0) return [];
+  const found = [];
+  for (const line of lines.slice(heading + 1)) {
+    const mismatch = /^Snapshot mismatch for (.+?)(?:\. Wrong size: expected=\((\d+), (\d+)\), actual=\((\d+), (\d+)\))? \((\d+) pixels difference; ([\d.]+)%\)/.exec(
+      line
+    );
+    if (mismatch) {
+      const [, name2, ew, eh, aw, ah, pixels, percent] = mismatch;
+      found.push({
+        name: name2,
+        what: ew ? `changed size from ${ew}x${eh} to ${aw}x${ah}` : `differs by ${count(pixels)} px (${percentOf(Number(percent))})`
+      });
+      continue;
+    }
+    const missing = /^Missing snapshot for (.+?)"?$/.exec(line);
+    if (missing)
+      found.push({ name: missing[1], what: "has no saved snapshot" });
+  }
+  return found;
+}
+function playwrightSnapshotsOf(lines, matcher) {
+  const first = lines[0] ?? "";
+  const missing = /^(?:Error: )?A snapshot doesn't exist at (.+?\.(?:png|jpe?g))(?:, |\.?$)/i.exec(
+    first
+  );
+  const compared = matcher === "toHaveScreenshot" || matcher === "toMatchSnapshot" || /^(?:Error: )?Screenshot comparison failed:?$/.test(first);
+  if (!missing && !compared) return [];
+  const last = (pattern) => lines.map((each) => pattern.exec(each)).filter((found) => found !== null).at(-1) ?? null;
+  const snapshot = last(/^Snapshot:\s*(.+)$/)?.[1] ?? null;
+  const expected = last(/^Expected:\s*(.+)$/)?.[1].split("/").pop() ?? null;
+  const image = (name3) => name3 === null || /\.(png|jpe?g)$/i.test(name3);
+  const name2 = missing?.[1].split("/").pop() ?? snapshot ?? expected;
+  if (!name2 || !image(snapshot) || !image(expected) || !image(name2)) return [];
+  if (missing) return [{ name: name2, what: "has no saved snapshot" }];
+  const size = last(
+    /^Expected an image (\d+)px by (\d+)px, received (\d+)px by (\d+)px\./
+  );
+  const pixels = last(
+    /^(?:Expected an image .+?\. )?(\d+) pixels \(ratio ([\d.]+) of all image pixels\) are different\.?$/
+  );
+  if (size)
+    return [
+      {
+        name: name2,
+        what: `changed size from ${size[1]}x${size[2]} to ${size[3]}x${size[4]}`
+      }
+    ];
+  if (pixels)
+    return [
+      {
+        name: name2,
+        what: `differs by ${count(pixels[1])} px (${percentOf(Number(pixels[2]) * 100)})`
+      }
+    ];
+  return [];
 }
 function unquote(text) {
   if (text === null) return null;
@@ -7898,14 +8466,14 @@ function reportBody(input2) {
         ...outsideTests,
         ...input2.suitePassed ? [] : [
           "",
-          flakyFailed ? "\u26A0\uFE0F Playwright failed the run although every test passed on retry; a config with `failOnFlakyTests` does this, so the check fails" : "\u26A0\uFE0F Playwright exited with an error after the tests, so the check fails"
+          flakyFailed ? `\u26A0\uFE0F ${frameworkName(input2.adapter)} failed the run although every test passed on retry; a config with \`failOnFlakyTests\` does this, so the check fails` : `\u26A0\uFE0F ${frameworkName(input2.adapter)} exited with an error after the tests, so the check fails`
         ],
         ...notes
       ].join("\n"),
       conclusion: clean2 ? "success" : "failure"
     };
   }
-  const lost = bobaErrorLines(v);
+  const lost = bobaErrorLines(v, frameworkOf(input2));
   if (v.broken.length === 0 && v.bobaErrors.length) {
     const headline = `Boba could not run ${tests(v.bobaErrors.length)}`;
     return {
@@ -7991,7 +8559,12 @@ function reportBody(input2) {
           return [
             "",
             "<details>",
-            foldSummary(`${index + 1}. `, title(outcome), outcome),
+            foldSummary(
+              `${index + 1}. `,
+              title(outcome),
+              outcome,
+              frameworkOf(input2)
+            ),
             "",
             ...failureCard(outcome, input2),
             "",
@@ -8005,7 +8578,7 @@ function reportBody(input2) {
     };
   }
   const failed = [...v.broken, ...v.failingOnMain];
-  const groups = groupByCause(v.broken);
+  const groups = groupByCause(v.broken, frameworkOf(input2));
   const [largest] = groups;
   const lead = [
     largest.length > 1 ? `${largest.length} fail the same way, so it's probably one cause` : null,
@@ -8048,8 +8621,14 @@ function reportBody(input2) {
           group.length > 1 ? foldSummary(
             `${index + 1}. ${tests(group.length)} fail the same way`,
             null,
-            first
-          ) : foldSummary(`${index + 1}. `, title(first), first),
+            first,
+            frameworkOf(input2)
+          ) : foldSummary(
+            `${index + 1}. `,
+            title(first),
+            first,
+            frameworkOf(input2)
+          ),
           "",
           ...failureCard(first, input2),
           ...all,
@@ -8069,7 +8648,7 @@ function reportBody(input2) {
 }
 function failureCard(outcome, input2) {
   const card = input2.cards.find((candidate) => candidate.key === outcome.key);
-  const failure = describeFailure(outcome.error);
+  const failure = describeFailure(outcome.error, frameworkOf(input2));
   const base = reportBase(input2.links.reportUrl);
   const file = startWith(outcome, input2.history.changedFiles);
   return [
@@ -8171,7 +8750,7 @@ function couldntRun(input2) {
   const what = appDidNotStart ? "The app didn't start, so nothing ran" : "Boba couldn't run your tests, so nothing ran";
   const fix = missingVariableFix(error);
   const prompt = [
-    `Boba couldn't run the Playwright tests of ${input2.links.repository}${input2.links.pullRequest ? ` pull request #${input2.links.pullRequest}` : ""} at commit ${short(input2.sha)}. ${what}. The error:`,
+    `Boba couldn't run the ${frameworkName(input2.adapter)} tests of ${input2.links.repository}${input2.links.pullRequest ? ` pull request #${input2.links.pullRequest}` : ""} at commit ${short(input2.sha)}. ${what}. The error:`,
     "",
     truncate(error, 3e3),
     ...fix ? ["", fix] : [],
@@ -8196,7 +8775,7 @@ function couldntRun(input2) {
 }
 function stepSettingsWrong(input2, error) {
   const prompt = [
-    `The Playwright tests of ${input2.links.repository}${input2.links.pullRequest ? ` pull request #${input2.links.pullRequest}` : ""} at commit ${short(input2.sha)} didn't run: the settings of its Boba step don't pick a suite with tests. The error:`,
+    `The ${frameworkName(input2.adapter)} tests of ${input2.links.repository}${input2.links.pullRequest ? ` pull request #${input2.links.pullRequest}` : ""} at commit ${short(input2.sha)} didn't run: the settings of its Boba step don't pick a suite with tests. The error:`,
     "",
     truncate(error, 3e3),
     "",
@@ -8221,15 +8800,15 @@ function promptFold(v, input2) {
   const head = input2.links.pullRequest ? `${input2.links.repository} pull request #${input2.links.pullRequest}` : input2.links.repository;
   const mainSha = input2.history.main?.sha ? short(input2.history.main.sha) : null;
   const why = input2.history.main === null ? `${v.broken.length === 1 ? "It fails" : "They fail"} on this ${change(input2)}, and Boba has no run of main to compare with.` : `${capitalise(`${v.broken.length === 1 ? "it" : v.broken.length === 2 ? "both" : "they"} ${brokenWhy(input2.history, v.broken)}`)}${mainSha ? `. Main is at ${mainSha}` : ""}.`;
-  const groups = groupByCause(v.broken);
+  const groups = groupByCause(v.broken, frameworkOf(input2));
   const grouped = v.broken.length > OPEN_FAILURE_LIMIT;
-  const listed = grouped ? groups.map((group) => group[0]).slice(0, 10) : v.broken;
+  const listed2 = grouped ? groups.map((group) => group[0]).slice(0, 10) : v.broken;
   const base = reportBase(input2.links.reportUrl);
   const lines = [
-    `Fix the ${v.broken.length === 1 ? "Playwright test" : `${v.broken.length} Playwright tests`} ${blamed(input2.history, v.broken) ? `that ${head} broke` : `failing on ${head}`}, at commit ${short(input2.sha)}. ${why}`,
+    `Fix the ${v.broken.length === 1 ? `${frameworkName(input2.adapter)} test` : `${v.broken.length} ${frameworkName(input2.adapter)} tests`} ${blamed(input2.history, v.broken) ? `that ${head} broke` : `failing on ${head}`}, at commit ${short(input2.sha)}. ${why}`,
     "",
-    ...listed.flatMap((outcome, index) => {
-      const failure = describeFailure(outcome.error);
+    ...listed2.flatMap((outcome, index) => {
+      const failure = describeFailure(outcome.error, frameworkOf(input2));
       const file = startWith(outcome, input2.history.changedFiles);
       const card = input2.cards.find(
         (candidate) => candidate.key === outcome.key
@@ -8246,13 +8825,13 @@ function promptFold(v, input2) {
         ""
       ];
     }),
-    `Check your fixes: npx playwright test ${[...new Set(v.broken.map((outcome) => outcome.file))].slice(0, 20).join(" ")}`
+    `Check your fixes: ${checkCommand(input2.adapter, v.broken)}`
   ];
   return fold("\u{1F916} Prompt for AI agents", fence(lines.join("\n"), "text"));
 }
 function flakyFold(v, input2, extra, failedRun = false) {
   const summary = [
-    `${v.flaky.length === 1 ? "1 flaky test" : `${v.flaky.length} flaky tests`}${failedRun ? ", and Playwright failed the run" : ", not blocking"}`,
+    `${v.flaky.length === 1 ? "1 flaky test" : `${v.flaky.length} flaky tests`}${failedRun ? `, and ${frameworkName(input2.adapter)} failed the run` : ", not blocking"}`,
     ...extra ?? []
   ].filter(Boolean).join(" \xB7 ");
   return [
@@ -8267,9 +8846,9 @@ function flakyFold(v, input2, extra, failedRun = false) {
     "</details>"
   ].join("\n");
 }
-function foldSummary(label, name2, outcome) {
+function foldSummary(label, name2, outcome, framework) {
   const named = name2 === null ? "" : `<code>${escapeHtml(oneLine(name2))}</code>`;
-  return `<summary><b>${escapeHtml(label)}${named}</b> \xB7 ${escapeHtml(oneLine(describeFailure(outcome.error).short))}</summary>`;
+  return `<summary><b>${escapeHtml(label)}${named}</b> \xB7 ${escapeHtml(oneLine(describeFailure(outcome.error, framework).short))}</summary>`;
 }
 function oneLine(text) {
   return text.replace(/\s+/g, " ").trim();
@@ -8287,14 +8866,14 @@ function failedHeadline(input2, broken) {
     return `This ${change(input2)} broke ${tests(broken.length)}${note}`;
   return broken.length === 1 ? `Failed on this commit${note}` : `${tests(broken.length)} failed on this commit${note}`;
 }
-function bobaErrorLines(v) {
+function bobaErrorLines(v, framework) {
   if (!v.bobaErrors.length) return [];
   const shown = v.bobaErrors.slice(0, OPEN_FAILURE_LIMIT);
   const more = v.bobaErrors.length - shown.length;
   return [
     "",
     `\u26A0\uFE0F ${v.bobaErrors.length === 1 ? "1 test" : `${v.bobaErrors.length} tests`} could not run, because of an error in Boba's machine, not in your code: ${shown.map((outcome) => code(title(outcome))).join(", ")}${more ? ` and ${more} more` : ""}`,
-    `> ${escapeMarkdown(truncate(describeFailure(v.bobaErrors[0].error).short, 300))}`,
+    `> ${escapeMarkdown(truncate(describeFailure(v.bobaErrors[0].error, framework).short, 300))}`,
     "",
     `${BOBA_FAULT_FREE} Re-run the job to run ${v.bobaErrors.length === 1 ? "that test" : "those tests"}.`
   ];
@@ -8322,10 +8901,10 @@ function since(history, outcome) {
   if (!from) return "";
   return `, since ${short(from.sha)} ${ago(from.at)}`;
 }
-function groupByCause(outcomes) {
+function groupByCause(outcomes, framework) {
   const groups = /* @__PURE__ */ new Map();
   for (const outcome of outcomes) {
-    const cause = describeFailure(outcome.error).cause;
+    const cause = describeFailure(outcome.error, framework).cause;
     groups.set(cause, [...groups.get(cause) ?? [], outcome]);
   }
   return [...groups.values()].sort((a, b) => b.length - a.length);
@@ -8374,11 +8953,11 @@ ${ticks}`;
 function title(outcome) {
   return outcome.titlePath[outcome.titlePath.length - 1] ?? "";
 }
-function tests(count) {
-  return `${count} ${count === 1 ? "test" : "tests"}`;
+function tests(count2) {
+  return `${count2} ${count2 === 1 ? "test" : "tests"}`;
 }
-function times(count) {
-  return count <= 1 ? "once" : count === 2 ? "twice" : `${count} times`;
+function times(count2) {
+  return count2 <= 1 ? "once" : count2 === 2 ? "twice" : `${count2} times`;
 }
 function short(sha) {
   return sha.slice(0, 7);
@@ -8467,10 +9046,10 @@ function parseSuites(text) {
 }
 function nameSuites(suites) {
   const taken = /* @__PURE__ */ new Set();
-  const configOf = (suite) => suite.config || "playwright test";
-  const unnamedConfigs = suites.filter((suite) => suite.name === null).map(configOf);
+  const configOf2 = (suite) => suite.config || "playwright test";
+  const unnamedConfigs = suites.filter((suite) => suite.name === null).map(configOf2);
   return suites.map((suite) => {
-    const config = configOf(suite);
+    const config = configOf2(suite);
     const base = (suite.name ?? (unnamedConfigs.filter((other) => other === config).length > 1 ? [config, ...suite.args].join(" ") : config)).slice(0, NAME_LIMIT - 4);
     let name2 = base;
     for (let n = 2; taken.has(name2); n++) name2 = `${base} (${n})`;
@@ -8536,8 +9115,8 @@ function cut(text, limit) {
 }
 
 // src/inventory.ts
-import { readFileSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { spawnSync as spawnSync2 } from "node:child_process";
 var SECRET_INVENTORY_PATH = "/run/boba-secrets";
 var CONTAINER_SECRET_INVENTORY_PATH = "/__w/_temp/.boba-secrets";
 var RUNNER_SECRET_LIST_PATHS = {
@@ -8547,7 +9126,7 @@ var RUNNER_SECRET_LIST_PATHS = {
 var ARMOR = /^-{3,}/;
 function readRunnerSecrets(path = RUNNER_SECRET_LIST_PATHS.vm) {
   try {
-    return readFileSync(path, "utf8").split("\n");
+    return readFileSync2(path, "utf8").split("\n");
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && (error.code === "ENOENT" || error.code === "EACCES"))
       return null;
@@ -8579,14 +9158,14 @@ function writeInventory(lines, place = "vm") {
 `).join("");
   if (place === "container") {
     try {
-      writeFileSync(CONTAINER_SECRET_INVENTORY_PATH, content, { mode: 384 });
+      writeFileSync2(CONTAINER_SECRET_INVENTORY_PATH, content, { mode: 384 });
       return true;
     } catch {
       return false;
     }
   }
   const path = SECRET_INVENTORY_PATH;
-  const result = spawnSync(
+  const result = spawnSync2(
     "sudo",
     [
       "-n",
@@ -8614,10 +9193,10 @@ function maskText(text, secrets) {
 }
 
 // src/api.ts
-import { writeFileSync as writeFileSync2 } from "node:fs";
+import { writeFileSync as writeFileSync3 } from "node:fs";
 
 // src/github.ts
-import { readFileSync as readFileSync2 } from "node:fs";
+import { readFileSync as readFileSync3 } from "node:fs";
 function buildCheckRunRequests(sha, output) {
   const summary = output.summary.slice(0, SUMMARY_LIMIT);
   const [first = [], ...rest] = chunk(output.annotations);
@@ -8676,7 +9255,7 @@ async function postCheckRun(context, requests) {
 function pushBefore(eventPath) {
   if (!eventPath) return null;
   try {
-    const event = JSON.parse(readFileSync2(eventPath, "utf8"));
+    const event = JSON.parse(readFileSync3(eventPath, "utf8"));
     const before = typeof event === "object" && event !== null && "before" in event && "after" in event && typeof event.before === "string" ? event.before : null;
     return before && /^[0-9a-f]{40}$/.test(before) && !/^0+$/.test(before) ? before : null;
   } catch {
@@ -8686,7 +9265,7 @@ function pushBefore(eventPath) {
 function pullRequestNumber(eventPath) {
   if (!eventPath) return null;
   try {
-    const event = JSON.parse(readFileSync2(eventPath, "utf8"));
+    const event = JSON.parse(readFileSync3(eventPath, "utf8"));
     if (typeof event === "object" && event !== null && "pull_request" in event && typeof event.pull_request === "object" && event.pull_request !== null && "number" in event.pull_request && typeof event.pull_request.number === "number") {
       return event.pull_request.number;
     }
@@ -8698,7 +9277,7 @@ function pullRequestNumber(eventPath) {
 function pullRequestHead(eventPath) {
   if (!eventPath) return null;
   try {
-    const event = JSON.parse(readFileSync2(eventPath, "utf8"));
+    const event = JSON.parse(readFileSync3(eventPath, "utf8"));
     if (typeof event === "object" && event !== null && "pull_request" in event && typeof event.pull_request === "object" && event.pull_request !== null && "head" in event.pull_request && typeof event.pull_request.head === "object" && event.pull_request.head !== null && "sha" in event.pull_request.head && typeof event.pull_request.head.sha === "string") {
       return event.pull_request.head.sha;
     }
@@ -8861,9 +9440,12 @@ var BobaApi = class {
       firstRun: body.firstRun === true,
       configPick: configPickOf(body.build),
       suitePassed: body.suitePassed === true,
-      stoppedEarly: body.stoppedEarly === true && typeof body.testsNotRun === "number" && typeof body.testCount === "number" ? { notRun: body.testsNotRun, total: body.testCount } : null,
+      stoppedEarly: body.stoppedEarly === true ? stoppedEarlyOf(body) : null,
       maskedValues: typeof body.maskedValues === "number" ? body.maskedValues : 0,
       namesWithheld: body.namesWithheld === true,
+      reporterWarnings: Array.isArray(body.reporterWarnings) ? body.reporterWarnings.filter(
+        (line) => typeof line === "string"
+      ) : [],
       fault: body.fault === "boba" || body.fault === "customer" ? body.fault : null,
       faultReason: typeof body.faultReason === "string" ? body.faultReason : null
     };
@@ -8971,7 +9553,7 @@ var BobaApi = class {
     const response = await fetch(url);
     if (!response.ok)
       throw new Error(`Boba's report download answered ${response.status}`);
-    writeFileSync2(destination, Buffer.from(await response.arrayBuffer()));
+    writeFileSync3(destination, Buffer.from(await response.arrayBuffer()));
   }
   async call(method, path, body, once) {
     const giveUpAt = once ? 0 : Date.now() + RETRY_LIMIT_MS;
@@ -9072,6 +9654,14 @@ function readMessage(body) {
 function isStatus(value) {
   return value === "queued" || value === "running" || value === "done" || value === "failed";
 }
+function stoppedEarlyOf(body) {
+  if (typeof body.testsNotRun === "number" && typeof body.testCount === "number")
+    return { of: "tests", notRun: body.testsNotRun, total: body.testCount };
+  const files = body.filesNotRun;
+  if (isRecord(files) && typeof files.notRun === "number" && typeof files.total === "number")
+    return { of: "files", notRun: files.notRun, total: files.total };
+  return { of: null };
+}
 function configPickOf(build) {
   const pick = isRecord(build) ? build.configPick : null;
   return isRecord(pick) && typeof pick.config === "string" && typeof pick.seen === "number" ? { config: pick.config, seen: pick.seen } : null;
@@ -9092,6 +9682,25 @@ function required(name2) {
   if (!value)
     throw new Error(`${name2} is not set; this step runs inside GitHub Actions`);
   return value;
+}
+function frameworkInput(suites) {
+  const value = input("framework", "auto");
+  switch (value) {
+    case "auto":
+    case "playwright":
+      return value;
+    case "vitest":
+    case "pytest":
+      if (input("project") || input("playwright-args") || suites)
+        throw new Error(
+          `project, playwright-args and suites are Playwright's; with framework ${value}, pass ${value}'s own flags in args`
+        );
+      return value;
+    default:
+      throw new Error(
+        `framework is auto, playwright, vitest or pytest, not ${value}`
+      );
+  }
 }
 function failFastInput() {
   const value = input("fail-fast", "true");
@@ -9122,23 +9731,58 @@ async function readReport(api, job, name2 = "boba-report") {
   if (!job.reportArchiveUrl)
     throw new Error(`Boba job ${job.jobId} finished without a report`);
   const root = process.env.RUNNER_TEMP || tmpdir();
-  const archive = join(root, `${name2}.tar.gz`);
-  const directory = join(root, name2);
-  rmSync(directory, { recursive: true, force: true });
-  mkdirSync(directory, { recursive: true });
+  const archive = join2(root, `${name2}.tar.gz`);
+  const directory = join2(root, name2);
+  rmSync2(directory, { recursive: true, force: true });
+  mkdirSync2(directory, { recursive: true });
   await api.downloadReport(job.reportArchiveUrl, archive);
-  const extracted = spawnSync2("tar", ["-xzf", archive, "-C", directory], {
+  const extracted = spawnSync3("tar", ["-xzf", archive, "-C", directory], {
     stdio: "inherit"
   });
   if (extracted.status !== 0)
     throw new Error("The report archive did not unpack");
   console.log(`Merged report unpacked into ${directory}`);
-  const cardsFile = join(directory, "html", "boba", "cards.json");
-  const outputFile = join(directory, "html", "boba", "output.txt");
+  const suiteFile = join2(directory, "suite.json");
+  const cardsFile = join2(directory, "html", "boba", "cards.json");
+  const outputFile = join2(directory, "html", "boba", "output.txt");
   return {
-    output: existsSync(outputFile) ? readFileSync3(outputFile, "utf8") : null,
-    report: parseReport(readFileSync3(join(directory, "results.json"), "utf8")),
-    cards: existsSync(cardsFile) ? JSON.parse(readFileSync3(cardsFile, "utf8")) : []
+    output: existsSync(outputFile) ? readFileSync4(outputFile, "utf8") : null,
+    report: parseReport(readFileSync4(join2(directory, "results.json"), "utf8")),
+    cards: existsSync(cardsFile) ? JSON.parse(readFileSync4(cardsFile, "utf8")) : [],
+    adapter: existsSync(suiteFile) ? withPythons(
+      suiteAdapter(JSON.parse(readFileSync4(suiteFile, "utf8"))),
+      process.env.GITHUB_WORKSPACE ?? null
+    ) : null
+  };
+}
+function withPythons(adapter, workspace) {
+  if (adapter?.framework !== "pytest" || !workspace) return adapter;
+  const has = (path) => existsSync(join2(workspace, path));
+  return {
+    ...adapter,
+    pythons: Object.fromEntries(
+      pytestFolders(adapter).map((folder) => [folder, pythonOf(folder, has)])
+    )
+  };
+}
+function suiteAdapter(suite) {
+  if (typeof suite !== "object" || suite === null) return null;
+  const framework = Reflect.get(suite, "framework");
+  if (framework !== "vitest" && framework !== "pytest") return null;
+  const strings = (value) => Array.isArray(value) ? value.filter((each) => typeof each === "string") : [];
+  const record2 = (value, of) => Object.fromEntries(
+    typeof value === "object" && value !== null ? Object.entries(value).flatMap(([key, each]) => {
+      const parsed = of(each);
+      return parsed === null ? [] : [[key, parsed]];
+    }) : []
+  );
+  return {
+    framework,
+    configs: record2(Reflect.get(suite, "configs"), strings),
+    directories: record2(
+      Reflect.get(suite, "directories"),
+      (each) => typeof each === "string" ? each : null
+    )
   };
 }
 var HISTORY_LIMIT = 200;
@@ -9159,7 +9803,7 @@ function readStepFile() {
   for (const place of places) {
     let text;
     try {
-      text = readFileSync3(STEP_FILES[place], "utf8");
+      text = readFileSync4(STEP_FILES[place], "utf8");
     } catch {
       continue;
     }
@@ -9204,6 +9848,7 @@ function maskedPartsOf(environment, masked) {
     })
   );
 }
+var STEP_STARTED_MS = Date.now();
 async function main() {
   const step = readStepFile();
   const apiToken = step?.token ?? input("api-token");
@@ -9214,6 +9859,10 @@ async function main() {
   const post = input("post", "true") !== "false";
   const tier = tierInput();
   const suites = parseSuites(input("suites"));
+  const framework = frameworkInput(suites !== null);
+  const args = shellWords(input("args"));
+  if (suites && args.length)
+    throw new Error("args is for one suite: give each of suites its own args");
   const github = {
     apiUrl: process.env.GITHUB_API_URL || "https://api.github.com",
     token: githubToken,
@@ -9242,10 +9891,17 @@ async function main() {
   const deadline = Date.now() + waitMinutes * 6e4;
   if (!input("job-id") && github.runnerName?.startsWith("boba-"))
     leaveSecretInventory([githubToken, apiToken], step?.place ?? "vm");
-  const environment = jobEnvironment(process.env, [apiToken, githubToken]);
+  const { configReporters, oidc } = reporterInputs(process.env);
+  const environment = jobEnvironment(
+    process.env,
+    [apiToken, githubToken],
+    oidc
+  );
   const masked = /* @__PURE__ */ new Set([
     ...readRunnerSecrets(RUNNER_SECRET_LIST_PATHS[step?.place ?? "vm"]) ?? [],
-    ...parseSecrets(input("secrets")) ?? []
+    ...parseSecrets(input("secrets")) ?? [],
+    // Sent with the environment: a secret wherever Boba finds it, as the runner masks it.
+    ...oidc ? [process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN ?? ""] : []
   ]);
   masked.delete("");
   if (suites && step) {
@@ -9259,6 +9915,7 @@ async function main() {
       environment,
       masked,
       secrets: [...masked, apiToken, githubToken],
+      configReporters,
       suites: nameSuites([
         {
           name: null,
@@ -9282,7 +9939,11 @@ async function main() {
     tier,
     project: input("project"),
     playwrightArgs: input("playwright-args").split(/\s+/).filter(Boolean),
+    framework,
+    args,
+    outputs: outputsInput(input("outputs")),
     failFast: failFastInput(),
+    configReporters,
     timeoutMinutes: stepLimitMinutes(waitMinutes),
     workingDirectory: input("working-directory"),
     config: input("config"),
@@ -9324,7 +9985,7 @@ async function main() {
   stopProgress.abort();
   const elsewhere = ranElsewhere(jobId, job, github);
   if (elsewhere) throw new Error(elsewhere);
-  const { built, outcomes, ran } = await resultOf({
+  const { built, outcomes, ran, verdicts } = await resultOf({
     api,
     job,
     timedOut,
@@ -9385,7 +10046,8 @@ async function main() {
       cause: built.cause,
       bobaErrors: built.bobaErrors,
       // A run on another commit's build says nothing about this commit.
-      history: ran && !job.generationMismatch ? historyRecord(outcomes) : null
+      history: ran && !job.generationMismatch ? historyRecord(outcomes) : null,
+      verdicts
     });
   } else {
     console.log(`Check run: ${await postCheckRun(github, requests)}`);
@@ -9415,7 +10077,17 @@ async function postThroughBoba(api, github, jobId, report) {
 async function resultOf(input2) {
   const { job, timedOut, github } = input2;
   const ran = job.status === "done";
-  const { report, cards, output } = ran ? await readReport(input2.api, job, input2.reportName) : { report: { suites: [] }, cards: [], output: null };
+  const handing = ran && job.reportArchiveUrl && process.env.GITHUB_WORKSPACE ? receiveOutputs(
+    `${job.reportArchiveUrl}/outputs`,
+    process.env.GITHUB_WORKSPACE,
+    join2(
+      process.env.RUNNER_TEMP || tmpdir(),
+      `${input2.reportName ?? "boba-report"}-outputs.tar.gz`
+    ),
+    STEP_STARTED_MS
+  ) : null;
+  const { report, cards, output, adapter } = ran ? await readReport(input2.api, job, input2.reportName) : { report: { suites: [] }, cards: [], output: null, adapter: null };
+  await handing;
   const mask = (text) => maskText(text, input2.secrets);
   const outcomes = collectOutcomes(report).map(
     (outcome) => maskOutcome(outcome, mask)
@@ -9445,6 +10117,7 @@ async function resultOf(input2) {
     timeLimitMinutes: timedOut ? input2.waitMinutes : !ran && job.code === "TIMED_OUT" ? BOBA_LIMIT_MINUTES : null,
     tier: input2.tier,
     suitePassed: job.suitePassed,
+    adapter,
     stoppedEarly: ran ? job.stoppedEarly : null,
     maskedValues: ran ? job.maskedValues : 0,
     namesWithheld: ran && job.namesWithheld,
@@ -9454,7 +10127,14 @@ async function resultOf(input2) {
     suite: input2.suite
   });
   for (const line of built.logLines) console.log(line);
-  return { built, outcomes, ran };
+  for (const line of reporterWarningCommands(job.reporterWarnings, mask))
+    console.log(line);
+  return {
+    built,
+    outcomes,
+    ran,
+    verdicts: ran ? verdictKeys(outcomes, history ?? NO_HISTORY) : null
+  };
 }
 var PLANNED_PHASES = /* @__PURE__ */ new Set(["running", "merging", "storing"]);
 async function plannedPast(api, jobId, deadline) {
@@ -9501,11 +10181,13 @@ async function runSuites(run) {
         project: index === 0 ? input("project") : "",
         playwrightArgs: suite.args,
         failFast: failFastInput(),
+        configReporters: run.configReporters,
         timeoutMinutes: stepLimitMinutes(run.waitMinutes),
         workingDirectory: input("working-directory"),
         config: suite.config,
         environment,
         maskedParts: maskedPartsOf(environment, run.masked),
+        outputs: outputsInput(input("outputs")),
         suite: {
           name: suite.name,
           leadJobId,
@@ -9604,11 +10286,13 @@ async function runSuites(run) {
         cause: first.built.cause,
         bobaErrors: first.built.bobaErrors,
         history: historyOf(first),
+        verdicts: first.verdicts,
         suites: rest.map((result) => ({
           jobId: result.entry.jobId,
           history: historyOf(result),
           cause: result.built.cause,
-          bobaErrors: result.built.bobaErrors
+          bobaErrors: result.built.bobaErrors,
+          verdicts: result.verdicts
         }))
       });
     }
