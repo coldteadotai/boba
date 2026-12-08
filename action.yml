@@ -56,8 +56,11 @@ inputs:
       Each suite uses the step's command unless it sets its own.
     default: ""
   fail-fast:
-    description: On a pull request, true stops at the first test that still fails after its retries, and the check says how many tests didn't run. false runs the whole suite. On pushes and merge queues Boba always runs the whole suite.
+    description: On a pull request, true stops at the first test that still fails after its retries, and the check says how many tests didn't run. false runs the whole suite. On pushes and merge queues, and with rerun-failed true, Boba always runs the whole suite.
     default: "true"
+  rerun-failed:
+    description: true runs each Playwright test that still fails after its retries once more, in the same job on the same machine, and the check follows that run. A test that passes then is marked flaky and doesn't fail the check; one that fails again does. Turns off fail-fast for pull requests. Not used with --repeat-each, --last-failed, --max-failures, -x or your own --test-list. Vitest and pytest suites run nothing again.
+    default: "false"
   config-reporters:
     description: true runs the reporters your Playwright config lists, such as Currents, beside Boba's own. Playwright's built-in reporters are left out, since Boba's report stands in for them. false runs Boba's reporters alone.
     default: "true"
