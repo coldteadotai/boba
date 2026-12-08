@@ -7939,6 +7939,7 @@ function historyUnreadLine(error) {
 var HISTORY_LATE_LINE = "Earlier results were not back when the tests ended, so no failure is excused as also failing on main";
 var NAMES_WITHHELD_LINE = "Test names and errors are withheld: this run wrote values Boba could not check for your secrets, so none of its text is shown.";
 var ANSI = new RegExp(String.raw`\u001b\[[0-9;?]*[A-Za-z]`, "g");
+var RERUN_ANNOTATION = "boba-rerun";
 function failOnFlakyOf(report, adapter) {
   if (adapter) return false;
   const setting = report.config?.failOnFlakyTests;
@@ -8126,7 +8127,11 @@ function collectOutcomes(report) {
         });
         const seen = outcomes.get(key);
         if (seen && SEVERITY[seen.status] >= SEVERITY[test.status]) continue;
+        const rerun = test.annotations?.find(
+          (annotation) => annotation.type === RERUN_ANNOTATION
+        )?.description;
         outcomes.set(key, {
+          ...rerun === "passed" || rerun === "failed" ? { rerun } : {},
           key,
           specId: spec.id ?? null,
           titlePath,
@@ -8492,6 +8497,10 @@ function buildReport(input2) {
   if (input2.firstRun) body.markdown += `
 
 ${FIRST_RUN}`;
+  const reran = rerunLine(input2.outcomes);
+  if (reran) body.markdown += `
+
+${reran}`;
   const picked = input2.stopped === null && input2.configPick ? configPickedLine(input2.configPick) : null;
   if (picked) body.markdown += `
 
@@ -9215,6 +9224,14 @@ ${ticks}`;
 }
 function title(outcome) {
   return outcome.titlePath[outcome.titlePath.length - 1] ?? "";
+}
+function rerunLine(outcomes) {
+  const reran = outcomes.filter((outcome) => outcome.rerun);
+  if (!reran.length) return null;
+  const passed = reran.filter((outcome) => outcome.rerun === "passed").length;
+  const one = reran.length === 1;
+  const said = passed === 0 ? `${one ? "it" : "they"} failed again` : passed === reran.length ? `${one ? "it" : `all ${passed}`} passed, so ${one ? "it is" : "they are"} marked flaky` : `${passed} passed, so ${passed === 1 ? "it is" : "they are"} marked flaky`;
+  return `Re-ran ${reran.length} failed ${one ? "test" : "tests"}: ${said}`;
 }
 function tests(count2) {
   return `${count2} ${count2 === 1 ? "test" : "tests"}`;
@@ -10038,15 +10055,15 @@ function frameworkInput(suites) {
       );
   }
 }
-function failFastInput() {
-  const value = input("fail-fast", "true");
+function trueOrFalseInput(name2, fallback) {
+  const value = input(name2, fallback);
   switch (value.toLowerCase()) {
     case "true":
       return true;
     case "false":
       return false;
     default:
-      throw new Error(`fail-fast is true or false, not ${value}`);
+      throw new Error(`${name2} is true or false, not ${value}`);
   }
 }
 function stepLimitMinutes(waitMinutes) {
@@ -10291,7 +10308,8 @@ async function main() {
     framework,
     args,
     outputs: outputsInput(input("outputs")),
-    failFast: failFastInput(),
+    failFast: trueOrFalseInput("fail-fast", "true"),
+    rerunFailed: trueOrFalseInput("rerun-failed", "false"),
     configReporters,
     timeoutMinutes: stepLimitMinutes(waitMinutes),
     workingDirectory: input("working-directory"),
@@ -10551,7 +10569,8 @@ async function runSuites(run) {
       // The step's project input is its own command's.
       project: index === 0 ? input("project") : "",
       playwrightArgs: suite.args,
-      failFast: failFastInput(),
+      failFast: trueOrFalseInput("fail-fast", "true"),
+      rerunFailed: trueOrFalseInput("rerun-failed", "false"),
       configReporters: run.configReporters,
       timeoutMinutes: stepLimitMinutes(run.waitMinutes),
       workingDirectory: input("working-directory"),

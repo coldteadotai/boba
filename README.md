@@ -143,6 +143,7 @@ On `runs-on: coldtea-boba` you can leave out every input.
 | `reporter-oidc` | `false` | `true` passes GitHub's OIDC token request to the reporters your config lists, for a reporter that fetches its key with OIDC. The workflow must grant `id-token: write`. The token is the job's own, valid only while the job runs. |
 | `turbo` | `false` | `true` runs the suite on Turbo, the fastest tier. `false` runs it on Standard, the lowest price per run. |
 | `fail-fast` | `true` | On a pull request, Boba stops at the first test that still fails after its retries, and the check tells you how many tests Boba didn't run. Set `false` and Boba runs the whole suite. On pushes and merge queues, Boba always runs the whole suite. |
+| `rerun-failed` | `false` | `true` runs each Playwright test that still fails after its retries once more, in the same job on the same machine, and the check follows that run. A test that passes then is marked flaky and doesn't fail the check; one that fails again does. Turns off `fail-fast` for pull requests. Not used with `--repeat-each`, `--last-failed`, `--max-failures`, `-x` or your own `--test-list`. Vitest and pytest suites run nothing again. |
 | `suites` | | Lists the other Playwright steps' runs, as a YAML list, when a job has more than one Playwright step. See [Run several Playwright steps in one job](#run-several-playwright-steps-in-one-job). |
 | `timeout-minutes` | `60` | Sets how many minutes the step waits for results. |
 | `check-name` | `Boba` | Names the check run. |
