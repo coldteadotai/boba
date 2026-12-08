@@ -21,7 +21,7 @@ inputs:
     description: "The test framework: auto, playwright, vitest or pytest. auto runs Playwright when the repository has a playwright.config, and otherwise looks for a Vitest config, then a pytest one. Set it when the repository has a Playwright config but this step runs Vitest or pytest."
     default: "auto"
   command:
-    description: "Optional. Leave it out unless your test step runs the tests through a wrapper (env -u, xvfb-run, nix develop -c, pnpm exec, a just or make recipe). The test command to run through Bash for Playwright or pytest (for example, env -u LD_LIBRARY_PATH bunx playwright test or uv run pytest). Boba appends its own flags, so wrappers must pass extra arguments through. Set config and args separately."
+    description: "Optional. Leave it out unless your test step runs the tests through a wrapper (env -u, xvfb-run, nix develop -c, pnpm exec, a just or make recipe). The test command to run through Bash for Playwright or pytest (for example, env -u LD_LIBRARY_PATH bunx playwright test or uv run pytest). Boba appends its own flags, so wrappers must pass extra arguments through. Set config and args separately. Each suite uses the step's command unless it sets its own."
     default: ""
   args:
     description: Extra arguments for the framework, separated by spaces, as you pass them to vitest run or pytest. Quote an argument that holds spaces, as in a shell (-m "not performance"); nothing is expanded. For Playwright they come after playwright-args. Leave out the flags Boba sets itself (a shard, a reporter).
@@ -38,6 +38,12 @@ inputs:
   working-directory:
     description: The folder that holds the suite's playwright.config, relative to the checkout. Set it only when your repository has several configs.
     default: ""
+  timing-suite-id:
+    description: Optional. A stable name for this suite (including the matrix variant if applicable) when a build puts its tests in a randomly named folder. Use with timing-generated-root. Separate suites must use different names.
+    default: ""
+  timing-generated-root:
+    description: Optional. The generated folder for this run, relative to the checkout. Use with timing-suite-id. Only timing history uses this; keep your actual config and working-directory inputs.
+    default: ""
   turbo:
     description: "true runs the suite on Turbo, the fastest tier. false runs it on Standard, the lowest price per run."
     default: "false"
@@ -47,6 +53,7 @@ inputs:
   suites:
     description: |
       Use this YAML list to run additional Playwright suites in the same Boba step. There is no suite-count limit. Each item takes config, command, args, env (added to the step's environment), and an optional name. Boba also runs the step's own config and playwright-args. One check reports failures first, lists passing suites on one line each, and links to the run for anything that doesn't fit. Leave this out for a job with one Playwright suite.
+      Each suite uses the step's command unless it sets its own.
     default: ""
   fail-fast:
     description: On a pull request, true stops at the first test that still fails after its retries, and the check says how many tests didn't run. false runs the whole suite. On pushes and merge queues Boba always runs the whole suite.
@@ -58,7 +65,7 @@ inputs:
     description: true passes GitHub's OIDC token request to the reporters your config lists, for a reporter that fetches its key with OIDC. The workflow must grant id-token write. The token is the job's own access token, valid only while the job runs.
     default: "false"
   timeout-minutes:
-    description: How many minutes the step waits for results.
+    description: How many minutes the step waits for results. Boba jobs run for at most 60 minutes; a higher value does not raise Boba's limit.
     default: "60"
   check-name:
     description: The name Boba gives the check run.
