@@ -7393,9 +7393,10 @@ function jobEnvironment(environment, secrets, oidc = false) {
     )
   );
 }
-function suiteEnvironment(environment, command) {
+function suiteEnvironment(environment, suiteCommand, stepCommand) {
   const clean2 = { ...environment };
   delete clean2[BOBA_TEST_COMMAND];
+  const command = suiteCommand || stepCommand;
   if (command) clean2[BOBA_TEST_COMMAND] = command;
   return clean2;
 }
@@ -7854,9 +7855,58 @@ function envOf(value, at) {
     })
   );
 }
+async function startStepSuites(input2) {
+  const { count: count2, deadline, create, waitForPlan } = input2;
+  if (!count2 || Date.now() > deadline) return;
+  const lead = await create(0, null);
+  if (lead.startsTogether) {
+    if (count2 > 1 && Date.now() > deadline)
+      throw new Error(
+        "The Boba step timed out before it could start every suite"
+      );
+    const started = await Promise.allSettled(
+      Array.from(
+        { length: count2 - 1 },
+        (_, index) => create(index + 1, lead.jobId)
+      )
+    );
+    const rejected = started.find((result) => result.status === "rejected");
+    if (rejected) throw rejected.reason;
+    return;
+  }
+  let previous = lead;
+  for (let index = 1; index < count2; index++) {
+    await waitForPlan(previous.jobId);
+    if (Date.now() > deadline) return;
+    previous = await create(index, lead.jobId);
+  }
+}
 
 // src/report.ts
 import { createHash } from "node:crypto";
+
+// ../ui/src/utils/assertNever.ts
+var assertNever = (value, context = "Unexpected value") => {
+  throw new Error(`${context}: ${JSON.stringify(value)}`);
+};
+
+// ../ui/src/bobaAdapters/BobaTimeLimit.ts
+var BOBA_LIMIT_MINUTES = 60;
+function timedOutMessage(tier, minutes, { stepLimitMinutes: stepLimitMinutes2, inRunner } = {}) {
+  const stopped = `Boba stopped this job at ${minutes} minutes.`;
+  const capped = minutes === BOBA_LIMIT_MINUTES && stepLimitMinutes2 != null && stepLimitMinutes2 > BOBA_LIMIT_MINUTES ? " Your higher `timeout-minutes` did not raise Boba's 60-minute limit." : "";
+  if (inRunner) return `${stopped} This job ran in its runner.${capped}`;
+  switch (tier) {
+    case "standard":
+      return `${stopped} On Standard, this suite needs longer than that. Add \`turbo: true\` to the Boba step to run it faster, or split it into shards.${capped}`;
+    case "turbo":
+      return `${stopped} Split your suite into shards so each Boba job finishes within ${minutes} minutes.${capped}`;
+    default:
+      return assertNever(tier, "Unhandled Boba tier");
+  }
+}
+
+// src/report.ts
 var SUMMARY_LIMIT = 65535;
 var ANNOTATIONS_PER_REQUEST = 50;
 var COMMENT_MARKER = "<!-- coldtea-boba -->";
@@ -7888,16 +7938,28 @@ function historyUnreadLine(error) {
 }
 var HISTORY_LATE_LINE = "Earlier results were not back when the tests ended, so no failure is excused as also failing on main";
 var NAMES_WITHHELD_LINE = "Test names and errors are withheld: this run wrote values Boba could not check for your secrets, so none of its text is shown.";
-var BOBA_LIMIT_MINUTES = 60;
-function timedOutMessage(tier, minutes) {
-  switch (tier) {
-    case "standard":
-      return `Boba stopped this job at ${minutes} minutes. On Standard, this suite needs longer than that. Add \`turbo: true\` to the Boba step to run it faster, or split it into shards.`;
-    case "turbo":
-      return `Boba stopped this job at ${minutes} minutes. Split your suite into shards so each Boba job finishes within ${minutes} minutes.`;
-  }
-}
 var ANSI = new RegExp(String.raw`\u001b\[[0-9;?]*[A-Za-z]`, "g");
+function failOnFlakyOf(report, adapter) {
+  if (adapter) return false;
+  const setting = report.config?.failOnFlakyTests;
+  if (setting === true) return true;
+  const version = /^(\d+)\.(\d+)\./.exec(String(report.config?.version));
+  const keepsSetting = version !== null && (Number(version[1]) > 1 || Number(version[1]) === 1 && Number(version[2]) >= 61);
+  return setting === false && keepsSetting ? false : null;
+}
+function quarantinedOf(outcomes, quarantine) {
+  const rules = new Map(quarantine.tests.map((rule) => [rule.testId, rule]));
+  const found = /* @__PURE__ */ new Map();
+  if (!rules.size) return found;
+  for (const outcome of outcomes) {
+    const rule = rules.get(storedTestId(outcome.key, quarantine.suite));
+    if (rule) found.set(outcome.key, rule);
+  }
+  return found;
+}
+function storedTestId(key, suite) {
+  return suite === null ? key : createHash("sha256").update(JSON.stringify([suite, key])).digest("hex").slice(0, 16);
+}
 var NO_HISTORY = {
   main: null,
   previouslyFailing: null,
@@ -7974,7 +8036,7 @@ function frameworkName(adapter) {
     case "pytest":
       return "pytest";
     default:
-      return assertNever(adapter.framework);
+      return assertNever2(adapter.framework);
   }
 }
 function configOf(adapter, outcome) {
@@ -8029,7 +8091,7 @@ function checkCommand(adapter, broken) {
       }).join("; ");
     }
     default:
-      return assertNever(adapter.framework);
+      return assertNever2(adapter.framework);
   }
 }
 function shellArgument(value) {
@@ -8083,7 +8145,8 @@ function collectOutcomes(report) {
             (ms, result) => ms + result.duration,
             0
           ),
-          error: failing?.errors?.[0] ?? failing?.error ?? last?.error ?? null
+          error: failing?.errors?.[0] ?? failing?.error ?? last?.error ?? null,
+          cutShort: test.results.some((result) => result.status === "interrupted") || test.status === "skipped" && test.expectedStatus !== void 0 && test.expectedStatus !== "skipped"
         });
       }
     }
@@ -8134,21 +8197,24 @@ function countOutcomes(outcomes) {
         counts.skipped += 1;
         break;
       default:
-        return assertNever(outcome.status);
+        return assertNever2(outcome.status);
     }
   }
   return counts;
 }
-function classify(outcomes, history) {
-  const unexpected = outcomes.filter(
+function classify(outcomes, history, quarantined = /* @__PURE__ */ new Map()) {
+  const failures = outcomes.filter(
     (outcome) => outcome.status === "unexpected"
   );
+  const held = (outcome) => heldBack(outcome, quarantined);
+  const unexpected = failures.filter((outcome) => !held(outcome));
   const failed = unexpected.filter((outcome) => !bobaOnly(outcome));
   const onMain = (outcome) => history.main?.tests[outcome.key] === "failed";
   const previously = new Set(history.previouslyFailing ?? []);
   return {
     broken: failed.filter((outcome) => !onMain(outcome)),
     failingOnMain: failed.filter(onMain),
+    quarantined: failures.filter(held),
     bobaErrors: unexpected.filter(bobaOnly),
     flaky: outcomes.filter((outcome) => outcome.status === "flaky"),
     fixed: outcomes.filter(
@@ -8157,16 +8223,23 @@ function classify(outcomes, history) {
     counts: countOutcomes(outcomes)
   };
 }
+function heldBack(outcome, quarantined) {
+  return outcome.status === "unexpected" && quarantined.has(outcome.key) && !bobaOnly(outcome);
+}
 var VERDICT_KEYS_LIMIT = 2e3;
-function verdictKeys(outcomes, history) {
-  const classified = classify(outcomes, history);
+function verdictKeys(outcomes, history, quarantined = /* @__PURE__ */ new Map()) {
+  const classified = classify(outcomes, history, quarantined);
+  const infrastructure = classified.bobaErrors.map((outcome) => outcome.key);
   const keys = {
     failingOnMain: classified.failingOnMain.map((outcome) => outcome.key),
-    infrastructure: classified.bobaErrors.map((outcome) => outcome.key)
+    infrastructure,
+    quarantined: [...quarantined.keys()].filter(
+      (key) => !infrastructure.includes(key)
+    )
   };
-  return keys.failingOnMain.length > VERDICT_KEYS_LIMIT || keys.infrastructure.length > VERDICT_KEYS_LIMIT ? null : keys;
+  return Object.values(keys).some((list2) => list2.length > VERDICT_KEYS_LIMIT) ? null : keys;
 }
-function toAnnotations(outcomes) {
+function toAnnotations(outcomes, quarantined = /* @__PURE__ */ new Map()) {
   return outcomes.flatMap((outcome) => {
     switch (outcome.status) {
       case "expected":
@@ -8177,20 +8250,21 @@ function toAnnotations(outcomes) {
         const message = withoutCodeFrame(clean(outcome.error?.message)) || "The test failed";
         const stack = clean(outcome.error?.stack);
         const line = Math.max(1, outcome.line);
+        const held = heldBack(outcome, quarantined);
         return [
           {
             path: outcome.file,
             start_line: line,
             end_line: line,
-            annotation_level: outcome.status === "unexpected" ? "failure" : "warning",
-            title: `${outcome.status === "flaky" ? "Flaky: " : ""}${outcome.titlePath.join(" \u203A ")}`,
+            annotation_level: outcome.status === "unexpected" && !held ? "failure" : "warning",
+            title: `${held ? "Quarantined: " : outcome.status === "flaky" ? "Flaky: " : ""}${outcome.titlePath.join(" \u203A ")}`,
             message: truncate(message, MESSAGE_LIMIT),
             ...stack && stack !== message ? { raw_details: truncate(stack, RAW_DETAILS_LIMIT) } : {}
           }
         ];
       }
       default:
-        return assertNever(outcome.status);
+        return assertNever2(outcome.status);
     }
   });
 }
@@ -8503,7 +8577,8 @@ function browsersReport(input2) {
   };
 }
 function reportBody(input2) {
-  const v = classify(input2.outcomes, input2.history);
+  const v = classify(input2.outcomes, input2.history, input2.quarantined);
+  const held = quarantinedLines(v, input2);
   const ranTests = v.counts.passed + v.counts.failed + v.counts.flaky > 0;
   const notes = [
     ...input2.generationMismatch ? [
@@ -8581,6 +8656,7 @@ function reportBody(input2) {
         ...v.failingOnMain.map(
           (outcome) => `\u274C ${code(title(outcome))} fails on main too${since(input2.history, outcome)}`
         ),
+        ...held,
         "",
         [report, duration].filter(Boolean).join(" \xB7 "),
         ...outsideTests,
@@ -8589,24 +8665,59 @@ function reportBody(input2) {
       conclusion: "failure"
     };
   }
-  if (v.broken.length === 0) {
-    const nonePassed = passedTotal === 0;
-    const headline = nonePassed ? "No test passed" : `Nothing broken by this ${change(input2)}`;
+  const cutShort = v.quarantined.length ? input2.outcomes.filter((outcome) => outcome.cutShort).length : 0;
+  if (v.broken.length === 0 && cutShort) {
+    const headline = `${capitalise(tests(cutShort))} didn't run`;
     return {
       title: headline,
       markdown: [
-        `### ${nonePassed ? "\u274C" : "\u2705"} ${headline}`,
+        `### \u274C ${headline}`,
+        "",
+        `The quarantined ${v.quarantined.length === 1 ? "failure" : "failures"} stopped ${tests(cutShort)} from running, so this check can't pass. Quarantine doesn't cover a test that others need, or a run set to stop after a failure.`,
+        "",
+        ...held,
+        ...v.failingOnMain.map(
+          (outcome) => `\u274C ${code(title(outcome))} fails on main too${since(input2.history, outcome)}`
+        ),
         "",
         [`${v.counts.passed} passed`, skipped, report].filter(Boolean).join(" \xB7 "),
-        "",
-        ...v.failingOnMain.map(
-          (outcome) => `\u274C ${code(title(outcome))} fails on main too${since(input2.history, outcome)}${nonePassed ? "" : ", so it isn't blocking"}${traceLink(input2, outcome, " \xB7 ", "Open its trace")}`
-        ),
-        ...v.flaky.length ? ["", flakyFold(v, input2, null)] : [],
         ...outsideTests,
         ...notes
       ].join("\n"),
-      conclusion: nonePassed || input2.globalErrors.length ? "failure" : "neutral"
+      conclusion: "failure"
+    };
+  }
+  if (v.broken.length === 0) {
+    const nonePassed = passedTotal === 0 && v.failingOnMain.length > 0;
+    const flakyFailed = v.flaky.length > 0 && input2.failOnFlaky === true;
+    const blocked = nonePassed || flakyFailed || !input2.exitsExplained || input2.globalErrors.length > 0 || input2.bobaFault;
+    const headline = nonePassed ? "No test passed" : input2.bobaFault ? "Boba failed during this run" : blocked ? `${frameworkName(input2.adapter)} failed the run` : `Nothing broken by this ${change(input2)}`;
+    return {
+      title: headline,
+      markdown: [
+        `### ${blocked ? "\u274C" : "\u2705"} ${headline}`,
+        "",
+        [`${v.counts.passed} passed`, skipped, report].filter(Boolean).join(" \xB7 "),
+        "",
+        ...held,
+        ...v.failingOnMain.map(
+          (outcome) => `\u274C ${code(title(outcome))} fails on main too${since(input2.history, outcome)}${nonePassed ? "" : ", so it isn't blocking"}${traceLink(input2, outcome, " \xB7 ", "Open its trace")}`
+        ),
+        ...v.flaky.length ? ["", flakyFold(v, input2, null, flakyFailed)] : [],
+        ...flakyFailed ? [
+          "",
+          `\u26A0\uFE0F Your config fails the run on a flaky test (\`failOnFlakyTests\`), so the check fails`
+        ] : [],
+        // Said once, where nothing else above already says why.
+        ...!input2.exitsExplained && !flakyFailed && !input2.globalErrors.length && !input2.bobaFault ? [
+          "",
+          `\u26A0\uFE0F ${frameworkName(input2.adapter)} exited with an error that no failed test explains, so the check fails`
+        ] : [],
+        ...outsideTests,
+        ...notes
+      ].join("\n"),
+      // Quarantined failures alone pass: the team chose not to block on them.
+      conclusion: blocked ? "failure" : v.failingOnMain.length ? "neutral" : "success"
     };
   }
   const footer = [
@@ -8669,6 +8780,7 @@ function reportBody(input2) {
           ];
         }),
         ...notFromPr.length ? ["", ...notFromPr] : [],
+        ...held.length ? ["", ...held] : [],
         ...tail
       ].join("\n"),
       conclusion: "failure"
@@ -8738,6 +8850,7 @@ function reportBody(input2) {
         `${tests(groups.slice(OPEN_FAILURE_LIMIT).flat().length)} more, with ${groups.length - OPEN_FAILURE_LIMIT} other causes, are in the full report`
       ] : [],
       ...notFromPr.length ? ["", ...notFromPr] : [],
+      ...held.length ? ["", ...held] : [],
       ...tail
     ].join("\n"),
     conclusion: "failure"
@@ -8822,7 +8935,10 @@ function stoppedAtLimit(input2, minutes) {
     lines: [
       `### \u26A0\uFE0F ${title2}`,
       "",
-      timedOutMessage(input2.tier, minutes),
+      timedOutMessage(input2.tier, minutes, {
+        stepLimitMinutes: input2.stepLimitMinutes,
+        inRunner: input2.inRunner
+      }),
       ...input2.bobaFault ? ["", BOBA_FAULT_FREE] : [],
       "",
       `[Full log](${input2.links.runUrl})`
@@ -8892,6 +9008,56 @@ function stepSettingsWrong(input2, error) {
       `[Full log](${input2.links.runUrl})`
     ]
   };
+}
+function quarantinedLines(v, input2) {
+  const shown = v.quarantined.slice(0, OPEN_FAILURE_LIMIT);
+  const more = v.quarantined.length - shown.length;
+  return [
+    ...shown.map((outcome) => {
+      const rule = input2.quarantined?.get(outcome.key);
+      const ticket = rule?.ticketUrl ? ` \xB7 [${escapeMarkdown(ticketLabel(rule.ticketUrl))}](${markdownHref(rule.ticketUrl)})` : "";
+      return `\u23F8 ${code(title(outcome))} failed, quarantined${rule ? ` until ${dayOf(rule.until)}` : ""}, so it isn't blocking${ticket}${traceLink(input2, outcome, " \xB7 ", "Open its trace")}`;
+    }),
+    ...more ? [
+      `\u23F8 ${more === 1 ? "1 more quarantined test failed, so it isn't" : `${more} more quarantined tests failed, so they aren't`} blocking`
+    ] : []
+  ];
+}
+var MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec"
+];
+function dayOf(at) {
+  const date = new Date(at);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+}
+function markdownHref(url) {
+  return url.replace(
+    /[\s()<>[\]\\`"']/g,
+    (char) => char.charCodeAt(0) < 128 ? `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}` : encodeURIComponent(char)
+  );
+}
+function ticketLabel(url) {
+  let path;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    return "Ticket";
+  }
+  const key = /\/([A-Z][A-Z0-9]+-\d+)(?:\/|$)/.exec(path)?.[1];
+  if (key) return key;
+  const issue = /\/(?:issues|pull)\/(\d+)(?:\/|$)/.exec(path)?.[1];
+  return issue ? `#${issue}` : "Ticket";
 }
 function promptFold(v, input2) {
   const head = input2.links.pullRequest ? `${input2.links.repository} pull request #${input2.links.pullRequest}` : input2.links.repository;
@@ -9096,7 +9262,7 @@ function escapeMarkdown(text) {
 function escapeHtml(text) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-function assertNever(value) {
+function assertNever2(value) {
   throw new Error(`Unhandled value: ${String(value)}`);
 }
 
@@ -9108,6 +9274,7 @@ function combineSuites(results, runUrl, notStarted = 0) {
   const failed = results.filter(({ check }) => check.conclusion === "failure");
   const neutral = results.filter(({ check }) => check.conclusion === "neutral");
   const passed = results.filter(({ check }) => check.conclusion === "success");
+  const held = passed.filter((suite) => (suite.quarantinedFailures ?? 0) > 0);
   const first = failed[0] ?? neutral[0];
   const failedCount = failed.length + notStarted;
   const total = results.length + notStarted;
@@ -9115,10 +9282,10 @@ function combineSuites(results, runUrl, notStarted = 0) {
   const conclusion = failedCount ? "failure" : neutral.length ? "neutral" : "success";
   const timeout = notStarted ? `**${notStarted} ${notStarted === 1 ? "suite" : "suites"} did not start before the step timed out.**${GAP}` : "";
   const render = (limit, body) => timeout + renderSections(
-    [failed, neutral].map(
+    [failed, neutral, held].map(
       (group) => group.map((suite) => section(suite, body(suite)))
     ),
-    passed.map(compactLine),
+    passed.filter((suite) => !held.includes(suite)).map(compactLine),
     limit - timeout.length,
     runUrl
   );
@@ -9395,7 +9562,7 @@ async function postCheckRun(context, requests) {
         );
         break;
       default:
-        return assertNever2(request.method);
+        return assertNever3(request.method);
     }
   }
   return checkRun?.url ?? "";
@@ -9515,7 +9682,7 @@ function record(value) {
 function list(value) {
   return Array.isArray(value) ? value : [];
 }
-function assertNever2(value) {
+function assertNever3(value) {
   throw new Error(`Unhandled value: ${String(value)}`);
 }
 function ranElsewhere(jobId, job, github) {
@@ -9564,7 +9731,7 @@ var BobaApi = class {
     if (typeof body.jobId !== "string") {
       throw new Error("Boba accepted the job but returned no job id");
     }
-    return body.jobId;
+    return { jobId: body.jobId, startsTogether: body.startsTogether === true };
   }
   async getJob(jobId) {
     const body = record(
@@ -9587,8 +9754,10 @@ var BobaApi = class {
       generationMismatch: body.generationMismatch === true,
       code: typeof body.code === "string" ? body.code : null,
       firstRun: body.firstRun === true,
+      inRunner: body.inRunner === true,
       configPick: configPickOf(body.build),
       suitePassed: body.suitePassed === true,
+      exitsExplained: body.exitsExplained === true,
       stoppedEarly: body.stoppedEarly === true ? stoppedEarlyOf(body) : null,
       maskedValues: typeof body.maskedValues === "number" ? body.maskedValues : 0,
       namesWithheld: body.namesWithheld === true,
@@ -9596,7 +9765,8 @@ var BobaApi = class {
         (line) => typeof line === "string"
       ) : [],
       fault: body.fault === "boba" || body.fault === "customer" ? body.fault : null,
-      faultReason: typeof body.faultReason === "string" ? body.faultReason : null
+      faultReason: typeof body.faultReason === "string" ? body.faultReason : null,
+      quarantine: quarantineOf(body.quarantine)
     };
   }
   async reportToGitHub(jobId, report) {
@@ -9811,6 +9981,22 @@ function stoppedEarlyOf(body) {
   if (isRecord(files) && typeof files.notRun === "number" && typeof files.total === "number")
     return { of: "files", notRun: files.notRun, total: files.total };
   return { of: null };
+}
+function quarantineOf(value) {
+  const body = record(value);
+  return {
+    suite: typeof body.suite === "string" ? body.suite : null,
+    tests: list(body.tests).flatMap((test) => {
+      const rule = record(test);
+      return typeof rule.testId === "string" && typeof rule.until === "number" ? [
+        {
+          testId: rule.testId,
+          until: rule.until,
+          ticketUrl: typeof rule.ticketUrl === "string" ? rule.ticketUrl : null
+        }
+      ] : [];
+    })
+  };
 }
 function configPickOf(build) {
   const pick = isRecord(build) ? build.configPick : null;
@@ -10059,6 +10245,11 @@ async function main() {
     ...oidc ? [process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN ?? ""] : []
   ]);
   masked.delete("");
+  const timingId = input("timing-suite-id");
+  const timingRoot = input("timing-generated-root");
+  const workflowJob = process.env.GITHUB_JOB;
+  const action = process.env.GITHUB_ACTION;
+  const generatedTiming = step && timingId && timingRoot && workflowJob && action ? { id: timingId, root: timingRoot, workflowJob, action } : void 0;
   if (suites && step) {
     await runSuites({
       api,
@@ -10068,6 +10259,8 @@ async function main() {
       deadline,
       waitMinutes,
       environment,
+      stepCommand: command,
+      generatedTiming,
       masked,
       secrets: [...masked, apiToken, githubToken],
       configReporters,
@@ -10075,7 +10268,6 @@ async function main() {
         {
           name: null,
           config: input("config"),
-          command,
           args: input("playwright-args").split(/\s+/).filter(Boolean),
           env: {}
         },
@@ -10085,7 +10277,7 @@ async function main() {
     return;
   }
   const testEnvironment = suiteEnvironment(environment, command);
-  const jobId = input("job-id") || await api.createJob({
+  const jobId = input("job-id") || (await api.createJob({
     repo: github.repository,
     sha: github.sha,
     runId: github.runId,
@@ -10104,9 +10296,10 @@ async function main() {
     timeoutMinutes: stepLimitMinutes(waitMinutes),
     workingDirectory: input("working-directory"),
     config: input("config"),
+    ...generatedTiming ? { generatedTiming } : {},
     environment: testEnvironment,
     maskedParts: maskedPartsOf(testEnvironment, masked)
-  });
+  })).jobId;
   console.log(`Waiting for Boba job ${jobId}`);
   const pullRequest = pullRequestNumber(process.env.GITHUB_EVENT_PATH);
   const historyStarted = performance.now();
@@ -10142,7 +10335,7 @@ async function main() {
   stopProgress.abort();
   const elsewhere = ranElsewhere(jobId, job, github);
   if (elsewhere) throw new Error(elsewhere);
-  const { built, outcomes, ran, verdicts } = await resultOf({
+  const { built, outcomes, ran, verdicts, quarantined } = await resultOf({
     api,
     job,
     timedOut,
@@ -10165,7 +10358,7 @@ async function main() {
     summary: built.check.summary,
     conclusion: built.check.conclusion,
     detailsUrl: job.reportUrl,
-    annotations: toAnnotations(outcomes)
+    annotations: toAnnotations(outcomes, quarantined)
   });
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${built.check.summary}
@@ -10255,6 +10448,7 @@ async function resultOf(input2) {
     (outcome) => maskOutcome(outcome, mask)
   );
   const history = input2.history();
+  const quarantined = quarantinedOf(outcomes, job.quarantine);
   const built = buildReport({
     sha: github.headSha,
     outcomes,
@@ -10277,8 +10471,12 @@ async function resultOf(input2) {
     firstRun: ran && job.firstRun,
     // Boba's own limit, or the step's timeout-minutes when it stopped first.
     timeLimitMinutes: timedOut ? input2.waitMinutes : !ran && job.code === "TIMED_OUT" ? BOBA_LIMIT_MINUTES : null,
+    stepLimitMinutes: stepLimitMinutes(input2.waitMinutes),
+    inRunner: job.inRunner,
     tier: input2.tier,
     suitePassed: job.suitePassed,
+    exitsExplained: job.exitsExplained,
+    failOnFlaky: failOnFlakyOf(report, adapter),
     adapter,
     stoppedEarly: ran ? job.stoppedEarly : null,
     maskedValues: ran ? job.maskedValues : 0,
@@ -10286,7 +10484,8 @@ async function resultOf(input2) {
     bobaFault: brokeByBoba(job),
     code: job.code,
     configPick: ran ? job.configPick : null,
-    suite: input2.suite
+    suite: input2.suite,
+    quarantined
   });
   for (const line of built.logLines) console.log(line);
   for (const line of reporterWarningCommands(job.reporterWarnings, mask))
@@ -10295,7 +10494,8 @@ async function resultOf(input2) {
     built,
     outcomes,
     ran,
-    verdicts: ran ? verdictKeys(outcomes, history ?? NO_HISTORY) : null
+    verdicts: ran ? verdictKeys(outcomes, history ?? NO_HISTORY, quarantined) : null,
+    quarantined
   };
 }
 var PLANNED_PHASES = /* @__PURE__ */ new Set(["running", "merging", "storing"]);
@@ -10316,7 +10516,12 @@ async function runSuites(run) {
   const stopHistory = new AbortController();
   const jobs = [];
   try {
-    await startSuites();
+    await startStepSuites({
+      count: suites.length,
+      deadline: run.deadline,
+      create: startSuite,
+      waitForPlan: (jobId) => plannedPast(api, jobId, run.deadline)
+    });
     if (!jobs.length)
       throw new Error("The Boba step timed out before it could start a suite");
     await finishSuites();
@@ -10328,60 +10533,64 @@ async function runSuites(run) {
     );
     throw error;
   }
-  async function startSuites() {
-    for (const [index, suite] of suites.entries()) {
-      const leadJobId = jobs[0]?.jobId ?? null;
-      if (leadJobId)
-        await plannedPast(api, jobs[index - 1].jobId, run.deadline);
-      if (Date.now() > run.deadline) break;
-      const environment = suiteEnvironment(
-        { ...run.environment, ...suite.env },
-        suite.command
-      );
-      const jobId = await api.createJob({
-        repo: github.repository,
-        sha: github.sha,
-        runId: github.runId,
-        runAttempt: github.runAttempt,
-        jobId: null,
-        runnerName: github.runnerName,
-        tier: run.tier,
-        // The step's project input is its own command's.
-        project: index === 0 ? input("project") : "",
-        playwrightArgs: suite.args,
-        failFast: failFastInput(),
-        configReporters: run.configReporters,
-        timeoutMinutes: stepLimitMinutes(run.waitMinutes),
-        workingDirectory: input("working-directory"),
-        config: suite.config,
-        environment,
-        maskedParts: maskedPartsOf(environment, run.masked),
-        outputs: outputsInput(input("outputs")),
-        suite: {
-          name: suite.name,
-          leadJobId,
-          others: leadJobId ? [] : others.map((other) => ({
-            name: other.name,
-            config: other.config,
-            playwrightArgs: other.args
-          }))
-        }
-      });
-      console.log(`Boba job ${jobId} runs suite ${suite.name}`);
-      const waited = api.waitForJob(jobId, run.deadline, () => {
-      }, pollMs);
-      waited.catch(() => {
-      });
-      const entry = { jobId, history: null, waited };
-      void api.getHistory(jobId, pullRequest, stopHistory.signal, before).then((read) => {
-        entry.history = read;
-      }).catch(
-        (error) => console.log(
-          `::warning::Boba could not read earlier results of suite ${suite.name}, so its failures count as this PR's: ${error instanceof Error ? error.message : String(error)}`
-        )
-      );
-      jobs.push(entry);
-    }
+  async function startSuite(index, leadJobId) {
+    const suite = suites[index];
+    const environment = suiteEnvironment(
+      { ...run.environment, ...suite.env },
+      suite.command,
+      run.stepCommand
+    );
+    const created = await api.createJob({
+      repo: github.repository,
+      sha: github.sha,
+      runId: github.runId,
+      runAttempt: github.runAttempt,
+      jobId: null,
+      runnerName: github.runnerName,
+      tier: run.tier,
+      // The step's project input is its own command's.
+      project: index === 0 ? input("project") : "",
+      playwrightArgs: suite.args,
+      failFast: failFastInput(),
+      configReporters: run.configReporters,
+      timeoutMinutes: stepLimitMinutes(run.waitMinutes),
+      workingDirectory: input("working-directory"),
+      config: suite.config,
+      ...index === 0 && run.generatedTiming ? { generatedTiming: run.generatedTiming } : {},
+      environment,
+      maskedParts: maskedPartsOf(environment, run.masked),
+      outputs: outputsInput(input("outputs")),
+      suite: {
+        name: suite.name,
+        leadJobId,
+        others: leadJobId ? [] : others.map((other) => ({
+          name: other.name,
+          config: other.config,
+          playwrightArgs: other.args
+        }))
+      }
+    });
+    const { jobId } = created;
+    console.log(`Boba job ${jobId} runs suite ${suite.name}`);
+    const waited = api.waitForJob(jobId, run.deadline, () => {
+    }, pollMs);
+    waited.catch(() => {
+    });
+    const entry = { jobId, history: null, waited };
+    void api.getHistory(jobId, pullRequest, stopHistory.signal, before).then((read) => {
+      entry.history = read;
+    }).catch(
+      (error) => console.log(
+        `::warning::Boba could not read earlier results of suite ${suite.name}, so its failures count as this PR's: ${error instanceof Error ? error.message : String(error)}`
+      )
+    );
+    jobs[index] = entry;
+    return {
+      ...created,
+      startsTogether: created.startsTogether && !suites.some(
+        ({ env }) => env.GITHUB_WORKSPACE !== void 0 && env.GITHUB_WORKSPACE !== run.environment.GITHUB_WORKSPACE
+      )
+    };
   }
   async function finishSuites() {
     const results = [];
@@ -10408,12 +10617,15 @@ async function runSuites(run) {
     const [first, ...rest] = results;
     const runUrl = first.job.runUrl ?? `${process.env.GITHUB_SERVER_URL || "https://github.com"}/${github.repository}/actions/runs/${github.runId}`;
     const combined = combineSuites(
-      results.map(({ built, job, suite, outcomes }) => ({
+      results.map(({ built, job, suite, outcomes, quarantined }) => ({
         name: suite.name,
         check: built.check,
         comment: built.comment,
         counts: countOutcomes(outcomes),
-        wallMs: job.wallMs
+        wallMs: job.wallMs,
+        quarantinedFailures: outcomes.filter(
+          (outcome) => heldBack(outcome, quarantined)
+        ).length
       })),
       runUrl,
       suites.length - results.length
@@ -10424,7 +10636,9 @@ async function runSuites(run) {
       summary: combined.check.summary,
       conclusion: combined.check.conclusion,
       detailsUrl: runUrl,
-      annotations: toAnnotations(results.flatMap((result) => result.outcomes))
+      annotations: results.flatMap(
+        (result) => toAnnotations(result.outcomes, result.quarantined)
+      )
     });
     if (process.env.GITHUB_STEP_SUMMARY)
       appendFileSync(
