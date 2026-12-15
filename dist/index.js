@@ -9804,7 +9804,8 @@ var BobaApi = class {
       message: typeof body.message === "string" ? body.message : null,
       wallMs: typeof body.wallMs === "number" ? body.wallMs : null,
       githubJobStartedAt: typeof body.githubJobStartedAt === "number" ? body.githubJobStartedAt : null,
-      reportUrl: typeof body.reportUrl === "string" ? body.reportUrl : null,
+      reportDeferred: body.reportDeferred === true,
+      reportUrl: body.reportDeferred !== true && typeof body.reportUrl === "string" ? body.reportUrl : null,
       runUrl: typeof body.runUrl === "string" ? body.runUrl : null,
       reportArchiveUrl: typeof body.reportArchiveUrl === "string" ? body.reportArchiveUrl : null,
       generation: typeof body.generation === "string" ? body.generation : null,
@@ -10136,7 +10137,8 @@ async function readReport(api, job, name2 = "boba-report") {
   });
   if (extracted.status !== 0)
     throw new Error("The report archive did not unpack");
-  console.log(`Merged report unpacked into ${directory}`);
+  if (!job.reportDeferred)
+    console.log(`Merged report unpacked into ${directory}`);
   const suiteFile = join2(directory, "suite.json");
   const cardsFile = join2(directory, "html", "boba", "cards.json");
   const outputFile = join2(directory, "html", "boba", "output.txt");
@@ -10340,6 +10342,8 @@ async function main() {
     return;
   }
   const testEnvironment = suiteEnvironment(environment, command);
+  const outputs = outputsInput(input("outputs"));
+  const rerunFailed = trueOrFalseInput("rerun-failed", "false");
   const jobId = input("job-id") || (await api.createJob({
     repo: github.repository,
     sha: github.sha,
@@ -10353,9 +10357,10 @@ async function main() {
     playwrightArgs,
     framework,
     args,
-    outputs: outputsInput(input("outputs")),
+    outputs,
+    ...step && post && !rerunFailed && !outputs.length && (framework === "playwright" || framework === "auto") ? { deferReport: true } : {},
     failFast: trueOrFalseInput("fail-fast", "true"),
-    rerunFailed: trueOrFalseInput("rerun-failed", "false"),
+    rerunFailed,
     configReporters,
     timeoutMinutes: stepLimitMinutes(waitMinutes),
     workingDirectory: input("working-directory"),
