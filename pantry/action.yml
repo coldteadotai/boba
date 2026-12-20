@@ -1,0 +1,13 @@
+name: Boba pantry
+description: Keep folders from one run to the next on Coldtea Boba's runners.
+author: Coldtea
+branding:
+  icon: archive
+  color: gray-dark
+inputs:
+  path:
+    description: "Folders to keep from one run to the next, one per line. `~` and paths relative to the workspace work. Saved when a push, schedule or manual run on the default branch ends; a pull request gets a copy that is not saved."
+    required: true
+runs:
+  using: node24
+  main: dist/index.js
