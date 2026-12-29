@@ -7516,11 +7516,13 @@ import { spawnSync as spawnSync2 } from "node:child_process";
 import {
   constants,
   copyFileSync,
+  linkSync,
   lstatSync,
   mkdirSync as mkdirSync2,
   readdirSync,
   readFileSync,
   rmSync as rmSync2,
+  unlinkSync,
   writeFileSync
 } from "node:fs";
 import {
@@ -7576,6 +7578,7 @@ function handedOf(header) {
       cleaned: list2("cleaned"),
       refusedCount: count2("refusedCount"),
       collisionCount: count2("collisionCount"),
+      ...Reflect.get(parsed, "runnerOnly") === true && { runnerOnly: true },
       leftOut: leftOutOf(Reflect.get(parsed, "leftOut"))
     };
   } catch {
@@ -7626,7 +7629,7 @@ function outputsLines(handed) {
     lines.push(
       `Boba left out paths outside the checkout: ${listed(handed.refused, handed.refusedCount)}`
     );
-  if (handed.collisionCount)
+  if (!handed.runnerOnly && handed.collisionCount)
     lines.push(
       `Several machines wrote these files differently; the first is at its path, the others beside it as name.boba-N: ${listed(handed.collisions, handed.collisionCount)}`
     );
@@ -7714,6 +7717,21 @@ function throughLink(workspace, path) {
   }
   return false;
 }
+function moveNewFile(from, to) {
+  const file = lstatSync(from);
+  if (!file.isFile() || file.nlink !== 1 || (file.mode & 3584) !== 0 || !(file.mode & constants.S_IRUSR))
+    return false;
+  try {
+    linkSync(from, to);
+  } catch {
+    return false;
+  }
+  try {
+    unlinkSync(from);
+  } catch {
+  }
+  return true;
+}
 function placeIntoCheckout(staged, workspace, since2) {
   const collisions = [];
   const linked = [];
@@ -7757,6 +7775,7 @@ function placeIntoCheckout(staged, workspace, since2) {
     }
     try {
       mkdirSync2(dirname(to), { recursive: true });
+      if (!kept && moveNewFile(from, to)) continue;
       copyFileSync(from, to, kept ? 0 : constants.COPYFILE_EXCL);
     } catch {
       collisions.push(path);
@@ -7811,7 +7830,7 @@ async function receiveOutputs(url, workspace, archive, since2) {
       mkdirSync2(staged, { recursive: true });
       const unpacked = spawnSync2(
         "tar",
-        ["-xzf", archive, "-C", staged, "--no-same-owner"],
+        ["-xmzf", archive, "-C", staged, "--no-same-owner"],
         { stdio: "inherit" }
       );
       if (unpacked.status !== 0) {
@@ -10590,6 +10609,19 @@ async function resultOf(input2) {
   for (const line of built.logLines) console.log(line);
   for (const line of reporterWarningCommands(job.reporterWarnings, mask))
     console.log(line);
+  const runnerWarning = "Boba could not preserve all files from earlier Playwright runs. Some test outputs may be missing.";
+  if (process.env.GITHUB_STEP_SUMMARY && job.reporterWarnings.includes(runnerWarning)) {
+    try {
+      appendFileSync(
+        process.env.GITHUB_STEP_SUMMARY,
+        `> [!WARNING]
+> ${runnerWarning}
+
+`
+      );
+    } catch {
+    }
+  }
   return {
     built,
     outcomes,
